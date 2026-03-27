@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UniGlobe — Xorijga yo'lingizni oching</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#04070f;--surface:#080d1c;--surface2:#0e1530;
+  --card:rgba(255,255,255,.04);--card2:rgba(255,255,255,.07);
+  --border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.14);
+  --teal:#00d9a6;--teal-dim:rgba(0,217,166,.1);--teal-glow:rgba(0,217,166,.25);
+  --gold:#f0b429;--gold-dim:rgba(240,180,41,.12);
+  --blue:#3b6ef6;--blue-dim:rgba(59,110,246,.15);
+  --red:#ff6b6b;--red-dim:rgba(255,107,107,.12);
+  --white:#eef2ff;--muted:#6b7fa3;--muted2:#4a5680;
+  --fd:'Clash Display',sans-serif;--fb:'Plus Jakarta Sans',sans-serif;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:var(--fb);overflow-x:hidden}
+canvas#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* VIEWS */
+.view{display:none;min-height:100vh;position:relative;z-index:1}
+.view.active{display:block}
+.app-shell{display:none}
+.app-shell.active{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1.5rem 1rem;position:fixed;top:0;bottom:0;left:0;z-index:100;transition:transform .3s;overflow-y:auto}
+.sb-logo{display:flex;align-items:center;gap:.5rem;font-family:var(--fd);font-weight:700;font-size:1.1rem;padding:.5rem .5rem 1.5rem;border-bottom:1px solid var(--border);margin-bottom:1rem}
+.logo-orb{width:30px;height:30px;background:linear-gradient(135deg,var(--teal),var(--blue));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0;box-shadow:0 0 16px var(--teal-glow)}
+.nav-item{display:flex;align-items:center;gap:.75rem;padding:.72rem .8rem;border-radius:10px;color:var(--muted);font-size:.87rem;font-weight:600;cursor:pointer;transition:.2s;margin-bottom:.15rem;user-select:none}
+.nav-item:hover{background:var(--card);color:var(--white)}
+.nav-item.active{background:var(--teal-dim);color:var(--teal);border:1px solid rgba(0,217,166,.2)}
+.nav-icon{font-size:1rem;width:20px;text-align:center}
+.sb-section{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted2);padding:.5rem .8rem;margin-top:.5rem}
+.sb-bottom{margin-top:auto;border-top:1px solid var(--border);padding-top:1rem}
+.user-pill{display:flex;align-items:center;gap:.7rem;padding:.6rem .5rem;border-radius:10px;cursor:pointer;transition:.2s}
+.user-pill:hover{background:var(--card)}
+.u-ava{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--blue));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.78rem;flex-shrink:0;color:#04070f}
+.u-name{font-size:.82rem;font-weight:700}
+.u-plan{font-size:.64rem;color:var(--muted)}
+.main{margin-left:240px;flex:1;padding:2rem;min-height:100vh;max-width:calc(100vw - 240px)}
+
+/* TOP BAR */
+.mobile-bar{display:none;position:fixed;top:0;left:0;right:0;z-index:200;background:var(--surface);border-bottom:1px solid var(--border);padding:.9rem 1.2rem;align-items:center;justify-content:space-between}
+.mob-toggle{background:none;border:none;color:var(--white);font-size:1.3rem;cursor:pointer}
+
+/* LANDING NAV */
+.land-nav{position:fixed;top:0;left:0;right:0;z-index:500;padding:1.1rem 3rem;display:flex;align-items:center;justify-content:space-between;transition:.3s}
+.land-nav.sc{background:rgba(4,7,15,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.ln-logo{display:flex;align-items:center;gap:.5rem;font-family:var(--fd);font-weight:700;font-size:1.2rem;color:var(--white);text-decoration:none;cursor:pointer}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.88rem;font-weight:500;transition:color .2s}
+.nav-links a:hover{color:var(--teal)}
+
+/* BUTTONS */
+.btn{padding:.65rem 1.4rem;border-radius:100px;font-size:.87rem;font-weight:700;cursor:pointer;transition:.2s;font-family:var(--fb);border:none;display:inline-flex;align-items:center;gap:.4rem;text-decoration:none}
+.btn-teal{background:var(--teal);color:#04070f}
+.btn-teal:hover{transform:translateY(-2px);box-shadow:0 8px 24px var(--teal-glow)}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--white)}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal)}
+.btn-sm{padding:.42rem .95rem;font-size:.78rem}
+.btn-full{width:100%;justify-content:center;padding:.85rem}
+.btn-lg{padding:.9rem 2.2rem;font-size:1rem}
+.btn-red{background:var(--red-dim);border:1px solid rgba(255,107,107,.3);color:var(--red)}
+
+/* HERO */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:8rem 3rem 5rem;gap:4rem;max-width:1300px;margin:0 auto}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(0,217,166,.08);border:1px solid rgba(0,217,166,.25);color:var(--teal);padding:.35rem 1rem;border-radius:100px;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:1.4rem}
+.bdot{width:6px;height:6px;background:var(--teal);border-radius:50%;animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-family:var(--fd);font-size:clamp(2.6rem,4.5vw,4rem);font-weight:700;line-height:1.08;letter-spacing:-.03em;margin-bottom:1.2rem}
+.hero h1 .tc{color:var(--teal)}
+.hero h1 .gc{background:linear-gradient(90deg,var(--gold),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-desc{color:var(--muted);font-size:1rem;line-height:1.75;margin-bottom:2rem}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:2.5rem}
+.hero-proof{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.proof-ava{display:flex}
+.proof-ava span{width:30px;height:30px;border-radius:50%;border:2px solid var(--bg);background:linear-gradient(135deg,var(--blue),var(--teal));display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;margin-left:-7px}
+.proof-ava span:first-child{margin-left:0}
+.proof-txt{font-size:.8rem;color:var(--muted)}
+.proof-txt strong{color:var(--white)}
+.hero-stats{display:flex;gap:2rem;padding-top:2rem;border-top:1px solid var(--border);margin-top:2rem;flex-wrap:wrap}
+.hs-num{font-family:var(--fd);font-size:1.9rem;font-weight:700}
+.hs-lbl{color:var(--muted);font-size:.76rem;margin-top:.1rem}
+
+/* PHONE MOCKUP */
+.phone-wrap{position:relative;display:flex;justify-content:center}
+.phone{width:250px;height:490px;background:linear-gradient(160deg,#141e3c,#080d1c);border-radius:38px;border:1.5px solid rgba(255,255,255,.12);box-shadow:0 40px 80px rgba(0,0,0,.6),0 0 60px rgba(0,217,166,.08);overflow:hidden;animation:pfloat 5s ease-in-out infinite}
+@keyframes pfloat{0%,100%{transform:translateY(0) rotateY(-7deg)}50%{transform:translateY(-14px) rotateY(-7deg)}}
+.pm-top{padding:.5rem 1rem;background:rgba(255,255,255,.04);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.pm-logo{font-family:var(--fd);font-size:.75rem;font-weight:700;color:var(--teal)}
+.pm-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);animation:blink 1.5s infinite}
+.pm-body{padding:.9rem}
+.pm-lbl{font-size:.55rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.25rem}
+.pm-score{font-family:var(--fd);font-size:2rem;font-weight:700;color:var(--teal);margin-bottom:.5rem}
+.pm-barrow{display:flex;align-items:center;gap:.5rem;margin-bottom:.3rem;font-size:.58rem}
+.pm-barrow span:first-child{width:58px;color:var(--muted)}
+.pm-bwrap{flex:1;height:4px;background:rgba(255,255,255,.06);border-radius:2px}
+.pm-bfill{height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));border-radius:2px}
+.pm-divider{height:1px;background:var(--border);margin:.6rem 0}
+.pm-row{display:flex;align-items:center;gap:.4rem;padding:.3rem 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:.62rem}
+.pm-row:last-child{border-bottom:none}
+.pm-badge{font-size:.5rem;padding:1px 6px;border-radius:100px;font-weight:700;margin-left:auto}
+.bt{background:rgba(0,217,166,.15);color:var(--teal)}
+.bg{background:rgba(240,180,41,.15);color:var(--gold)}
+.bb{background:rgba(59,110,246,.2);color:#7aa0ff}
+/* float cards */
+.fc{position:absolute;background:rgba(8,13,28,.92);border:1px solid var(--border);border-radius:14px;padding:.8rem 1rem;backdrop-filter:blur(12px);box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.fc1{top:8%;right:-30px;animation:fc1f 4s ease-in-out infinite}
+.fc2{bottom:12%;left:-35px;animation:fc2f 4.5s ease-in-out infinite}
+@keyframes fc1f{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes fc2f{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+.fc-lbl{font-size:.6rem;color:var(--muted);margin-bottom:.2rem}
+.fc-val{font-family:var(--fd);font-size:1.1rem;font-weight:700;color:var(--teal)}
+.fc-sub{font-size:.58rem;color:var(--muted)}
+
+/* HOW IT WORKS */
+.hiw{padding:6rem 3rem;position:relative;z-index:1}
+.hiw-inner{max-width:1200px;margin:0 auto}
+.sec-tag{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-bottom:.7rem}
+.sec-title{font-family:var(--fd);font-size:clamp(1.8rem,3vw,2.6rem);font-weight:700;line-height:1.1;letter-spacing:-.02em}
+.sec-title .tc{color:var(--teal)}
+.sec-sub{color:var(--muted);font-size:.97rem;line-height:1.75;margin-top:.7rem;max-width:520px}
+.hiw-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:3.5rem;position:relative}
+.hiw-grid::before{content:'';position:absolute;top:40px;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,var(--teal),transparent)}
+.hiw-step{text-align:center;position:relative;z-index:1}
+.hiw-num{width:80px;height:80px;border-radius:50%;margin:0 auto 1.2rem;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:1.4rem;font-weight:700;position:relative}
+.hiw-num::before{content:'';position:absolute;inset:-2px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--blue));z-index:-1}
+.hiw-num::after{content:'';position:absolute;inset:2px;border-radius:50%;background:var(--surface);z-index:-1}
+.hiw-step h4{font-family:var(--fd);font-weight:700;font-size:1rem;margin-bottom:.4rem}
+.hiw-step p{font-size:.82rem;color:var(--muted);line-height:1.6}
+
+/* UNIVERSITY CARDS */
+.uni-section{padding:6rem 0;position:relative;z-index:1}
+.sw{max-width:1200px;margin:0 auto;padding:0 3rem}
+.search-row{display:flex;gap:.8rem;margin-bottom:1.2rem}
+.s-input{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:14px;padding:.82rem 1.2rem;color:var(--white);font-family:var(--fb);font-size:.92rem;outline:none;transition:.2s}
+.s-input:focus{border-color:var(--teal);background:rgba(0,217,166,.03)}
+.s-input::placeholder{color:var(--muted2)}
+.chip-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.8rem}
+.chip{padding:.38rem .9rem;border-radius:100px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:.76rem;font-weight:600;cursor:pointer;transition:.2s;font-family:var(--fb)}
+.chip:hover,.chip.on{border-color:var(--teal);color:var(--teal);background:var(--teal-dim)}
+.uni-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1.2rem}
+.uni-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1.4rem;transition:.3s;cursor:pointer;position:relative;overflow:hidden}
+.uni-card::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,217,166,.04),transparent);opacity:0;transition:.3s}
+.uni-card:hover{transform:translateY(-4px);border-color:rgba(0,217,166,.3);box-shadow:0 16px 40px rgba(0,0,0,.3)}
+.uni-card:hover::after{opacity:1}
+.uc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.8rem}
+.uc-flag{font-size:2rem}
+.uc-rank{background:var(--gold-dim);color:var(--gold);font-size:.63rem;font-weight:700;padding:3px 8px;border-radius:6px;border:1px solid rgba(240,180,41,.2)}
+.uc-name{font-family:var(--fd);font-weight:700;font-size:1rem;margin-bottom:.15rem}
+.uc-country{font-size:.76rem;color:var(--muted);margin-bottom:.7rem}
+.uc-tags{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.7rem}
+.uc-tag{font-size:.6rem;padding:2px 7px;border-radius:100px;font-weight:600}
+.tg{background:var(--teal-dim);color:var(--teal)}
+.tgo{background:var(--gold-dim);color:var(--gold)}
+.tbl{background:var(--blue-dim);color:#7aa0ff}
+.uc-deadline{display:flex;align-items:center;gap:.35rem;font-size:.72rem;color:var(--muted)}
+.ddot{width:6px;height:6px;border-radius:50%}
+.uc-actions{display:flex;gap:.5rem;margin-top:1rem}
+.uc-btn-main{flex:1;padding:.55rem;border:none;background:var(--teal);color:#04070f;border-radius:9px;font-weight:700;font-size:.78rem;cursor:pointer;transition:.2s;font-family:var(--fb)}
+.uc-btn-main:hover{opacity:.9}
+.uc-btn-sec{padding:.55rem .8rem;border:1px solid var(--border);background:transparent;color:var(--muted);border-radius:9px;font-size:.78rem;cursor:pointer;transition:.2s;font-family:var(--fb)}
+.uc-btn-sec:hover{border-color:var(--teal);color:var(--teal)}
+
+/* UNI DETAIL MODAL */
+.modal-bg{display:none;position:fixed;inset:0;z-index:800;background:rgba(4,7,15,.94);backdrop-filter:blur(16px);align-items:flex-start;justify-content:center;padding:2rem;overflow-y:auto}
+.modal-bg.open{display:flex}
+.modal-box{background:linear-gradient(160deg,#0e1630,#080d1c);border:1px solid var(--border2);border-radius:24px;padding:2.5rem;width:100%;max-width:680px;margin:auto;position:relative}
+.modal-close{position:absolute;top:1.2rem;right:1.2rem;background:rgba(255,255,255,.06);border:none;color:var(--muted);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:.2s}
+.modal-close:hover{background:rgba(255,255,255,.12);color:var(--white)}
+.checklist{display:flex;flex-direction:column;gap:.5rem;margin:1rem 0}
+.cl-item{display:flex;align-items:flex-start;gap:.7rem;padding:.7rem 1rem;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:.85rem}
+.cl-icon{font-size:1rem;flex-shrink:0;margin-top:.05rem}
+.cl-text{line-height:1.5}
+.cl-text strong{display:block;font-size:.8rem;color:var(--white)}
+.cl-text span{font-size:.76rem;color:var(--muted)}
+.portal-btn{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;padding:.9rem;background:var(--teal);color:#04070f;border:none;border-radius:12px;font-weight:700;font-size:.95rem;cursor:pointer;text-decoration:none;transition:.2s;font-family:var(--fb);margin-top:1.2rem}
+.portal-btn:hover{opacity:.9;transform:translateY(-2px);box-shadow:0 8px 24px var(--teal-glow)}
+
+/* AUTH */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;position:relative;z-index:1}
+.auth-card{background:linear-gradient(160deg,#0e1630,#080d1c);border:1px solid var(--border2);border-radius:28px;padding:2.8rem;width:100%;max-width:460px;box-shadow:0 40px 80px rgba(0,0,0,.5)}
+.auth-logo{display:flex;align-items:center;gap:.5rem;font-family:var(--fd);font-weight:700;font-size:1.1rem;margin-bottom:2rem;cursor:pointer}
+.auth-title{font-family:var(--fd);font-size:1.6rem;font-weight:700;margin-bottom:.4rem}
+.auth-sub{color:var(--muted);font-size:.88rem;margin-bottom:1.8rem}
+.fg{margin-bottom:1rem}
+.fl{display:block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.4rem}
+.fi{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:.78rem 1rem;color:var(--white);font-family:var(--fb);font-size:.9rem;outline:none;transition:.2s}
+.fi:focus{border-color:var(--teal);background:rgba(0,217,166,.03)}
+.fi::placeholder{color:var(--muted2)}
+.fi[readonly]{opacity:.6;cursor:default}
+select.fi option{background:#080d1c}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.err{background:var(--red-dim);border:1px solid rgba(255,107,107,.3);color:var(--red);padding:.7rem 1rem;border-radius:8px;font-size:.82rem;margin-bottom:1rem;display:none}
+.err.show{display:block}
+.alink{color:var(--teal);cursor:pointer;font-weight:600}
+
+/* DASHBOARD PAGE */
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.8rem;flex-wrap:wrap;gap:1rem}
+.pg-title{font-family:var(--fd);font-size:1.7rem;font-weight:700}
+.pg-sub{color:var(--muted);font-size:.86rem;margin-top:.2rem}
+.welcome{background:linear-gradient(135deg,rgba(0,217,166,.1),rgba(59,110,246,.06));border:1px solid rgba(0,217,166,.2);border-radius:16px;padding:1.6rem;margin-bottom:1.4rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.wt h2{font-family:var(--fd);font-size:1.3rem;font-weight:700;margin-bottom:.2rem}
+.wt p{color:var(--muted);font-size:.86rem}
+.ai-widget{display:flex;align-items:center;gap:.9rem;background:rgba(255,255,255,.04);border-radius:12px;padding:1rem 1.3rem;border:1px solid var(--border)}
+.ai-ring{position:relative;width:58px;height:58px}
+.ai-ring svg{transform:rotate(-90deg)}
+.rb{fill:none;stroke:rgba(255,255,255,.06);stroke-width:6}
+.rf{fill:none;stroke:var(--teal);stroke-width:6;stroke-linecap:round;stroke-dasharray:160;stroke-dashoffset:28}
+.rl{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:var(--fd);font-size:.95rem;font-weight:700;color:var(--teal)}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem;margin-bottom:1.4rem}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.2rem}
+.scard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.2rem;transition:.2s}
+.scard:hover{border-color:rgba(0,217,166,.15)}
+.sc-ico{font-size:1.4rem;margin-bottom:.5rem}
+.sc-val{font-family:var(--fd);font-size:1.7rem;font-weight:700}
+.sc-lbl{font-size:.73rem;color:var(--muted);margin-top:.15rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.4rem}
+.ctitle{font-family:var(--fd);font-weight:700;font-size:.95rem;margin-bottom:1rem;display:flex;align-items:center;gap:.4rem}
+
+/* PROFILE */
+.prof-header{background:var(--surface2);border:1px solid var(--border);border-radius:18px;padding:1.8rem;margin-bottom:1.4rem;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap}
+.p-ava{width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--blue));display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:1.5rem;font-weight:700;color:#04070f;flex-shrink:0;border:3px solid rgba(0,217,166,.3)}
+.p-info h2{font-family:var(--fd);font-size:1.3rem;font-weight:700;margin-bottom:.2rem}
+.p-info p{color:var(--muted);font-size:.84rem;margin-bottom:.5rem}
+.p-badges{display:flex;gap:.4rem;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;font-size:.63rem;font-weight:700;padding:3px 9px;border-radius:100px}
+.bt{background:var(--teal-dim);color:var(--teal);border:1px solid rgba(0,217,166,.2)}
+.bg2{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(240,180,41,.2)}
+.bb2{background:var(--blue-dim);color:#7aa0ff;border:1px solid rgba(59,110,246,.2)}
+.br{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,107,107,.2)}
+.bz{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--border)}
+.edit-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:.38rem .85rem;border-radius:8px;font-size:.76rem;font-weight:600;cursor:pointer;transition:.2s;font-family:var(--fb);margin-left:auto}
+.edit-btn:hover{border-color:var(--teal);color:var(--teal)}
+.save-btn{background:var(--teal);color:#04070f;padding:.38rem .85rem;border-radius:8px;font-size:.76rem;font-weight:700;cursor:pointer;border:none;font-family:var(--fb);display:none}
+
+/* FILE UPLOAD */
+.upload-zone{border:2px dashed var(--border2);border-radius:14px;padding:1.5rem;text-align:center;cursor:pointer;transition:.3s}
+.upload-zone:hover{border-color:var(--teal);background:var(--teal-dim)}
+.upload-zone input{display:none}
+.ufile{display:flex;align-items:center;gap:.7rem;padding:.6rem .9rem;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-bottom:.4rem;font-size:.8rem}
+.ufile-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.85rem;transition:color .2s;margin-left:auto}
+.ufile-del:hover{color:var(--red)}
+
+/* AI SECTION */
+.ai-analyze{padding:1.5rem;background:var(--card);border:1px solid var(--border);border-radius:16px}
+.ai-score-ring{width:90px;height:90px;margin:0 auto 1.2rem;position:relative}
+.ai-score-ring svg{transform:rotate(-90deg)}
+.rbb{fill:none;stroke:rgba(255,255,255,.05);stroke-width:8}
+.rff{fill:none;stroke:var(--teal);stroke-width:8;stroke-linecap:round;stroke-dasharray:254;stroke-dashoffset:40;transition:stroke-dashoffset 1.5s}
+.rsl{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.rsl .rn{font-family:var(--fd);font-size:1.4rem;font-weight:700;color:var(--teal);display:block}
+.rsl .rd{font-size:.55rem;color:var(--muted)}
+.mrow{display:flex;align-items:center;gap:.6rem;margin-bottom:.55rem}
+.mlbl{font-size:.76rem;width:100px;flex-shrink:0;color:var(--muted)}
+.mbar{flex:1;height:5px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden}
+.mfill{height:100%;border-radius:3px;transition:width 1.5s ease}
+.ft{background:linear-gradient(90deg,var(--teal),var(--blue))}
+.fg2{background:linear-gradient(90deg,var(--gold),#f5a623)}
+.fr{background:linear-gradient(90deg,var(--red),#ee5a24)}
+.mpct{font-size:.7rem;color:var(--muted);width:28px;text-align:right}
+.ai-recs{background:rgba(0,217,166,.05);border:1px solid rgba(0,217,166,.15);border-radius:10px;padding:.9rem;margin-top:.9rem}
+.ai-recs-title{font-size:.67rem;color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem}
+.ai-rec{display:flex;gap:.5rem;font-size:.76rem;color:var(--muted);padding:.25rem 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.ai-rec:last-child{border-bottom:none}
+.ai-rec::before{content:'→';color:var(--teal);flex-shrink:0}
+
+/* DEADLINES */
+.dl-item{display:flex;align-items:center;gap:1rem;padding:1rem 1.2rem;background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:.7rem;transition:.2s;flex-wrap:wrap}
+.dl-item:hover{border-color:rgba(0,217,166,.15)}
+.dl-item.u{border-left:3px solid var(--red)}
+.dl-item.s{border-left:3px solid var(--gold)}
+.dl-item.o{border-left:3px solid var(--teal)}
+.dl-flag{font-size:1.5rem}
+.dl-info{flex:1}
+.dl-uni{font-weight:700;font-size:.88rem}
+.dl-prog{font-size:.73rem;color:var(--muted);margin-top:.1rem}
+.dl-days{font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:100px}
+.du{background:var(--red-dim);color:var(--red)}
+.ds{background:var(--gold-dim);color:var(--gold)}
+.do2{background:var(--teal-dim);color:var(--teal)}
+.dl-pbar{width:100%;margin-top:.5rem}
+.dl-pb{height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+.dl-pf{height:100%;border-radius:2px}
+
+/* SETTINGS */
+.stgs{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.4rem;margin-bottom:1.2rem}
+.stgs h3{font-family:var(--fd);font-weight:700;font-size:.95rem;margin-bottom:1rem;padding-bottom:.7rem;border-bottom:1px solid var(--border)}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:.65rem 0;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:.5rem}
+.srow:last-child{border-bottom:none}
+.si h4{font-size:.86rem;font-weight:600}
+.si p{font-size:.73rem;color:var(--muted);margin-top:.1rem}
+.tog{width:40px;height:22px;background:var(--border2);border-radius:11px;cursor:pointer;position:relative;transition:.3s;flex-shrink:0}
+.tog.on{background:var(--teal)}
+.tog::after{content:'';position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:3px;left:3px;transition:.3s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tog.on::after{left:21px}
+.danger{background:var(--red-dim);border:1px solid rgba(255,107,107,.2);border-radius:16px;padding:1.4rem;margin-bottom:1.2rem}
+.danger h3{color:var(--red);font-family:var(--fd);font-weight:700;font-size:.95rem;margin-bottom:.4rem}
+.danger p{font-size:.82rem;color:var(--muted);margin-bottom:.9rem}
+
+/* GRANT CALC */
+.gcalc{padding:5rem 0;position:relative;z-index:1}
+.range-slider{width:100%;appearance:none;height:4px;background:rgba(255,255,255,.08);border-radius:2px;outline:none;cursor:pointer}
+.range-slider::-webkit-slider-thumb{appearance:none;width:18px;height:18px;background:var(--teal);border-radius:50%;cursor:pointer;box-shadow:0 0 10px var(--teal-glow)}
+.calc-chip{padding:.38rem .85rem;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:.76rem;font-weight:600;cursor:pointer;transition:all .2s;font-family:var(--fb);position:relative;overflow:hidden}
+.calc-chip::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,217,166,.08),transparent);opacity:0;transition:opacity .2s}
+.calc-chip:hover{border-color:rgba(0,217,166,.5);color:var(--white);transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.calc-chip:hover::before{opacity:1}
+.calc-chip.s{border-color:var(--teal);color:var(--teal);background:var(--teal-dim);box-shadow:0 0 12px rgba(0,217,166,.2)}
+.chips-scroll{display:flex;gap:.4rem;flex-wrap:wrap;max-height:120px;overflow-y:auto;padding:.3rem .1rem}
+.chips-scroll::-webkit-scrollbar{width:3px;height:3px}
+.chips-scroll::-webkit-scrollbar-thumb{background:rgba(0,217,166,.3);border-radius:2px}
+/* Improved hover effects globally */
+.uni-card{transition:transform .3s cubic-bezier(.34,1.56,.64,1),border-color .3s,box-shadow .3s}
+.uni-card:hover{transform:translateY(-6px) scale(1.01)}
+.grant-card{transition:transform .25s cubic-bezier(.34,1.56,.64,1),border-color .25s,box-shadow .25s}
+.grant-card:hover{transform:translateX(6px);box-shadow:0 8px 28px rgba(0,0,0,.25)}
+.btn-teal:hover{transform:translateY(-3px);box-shadow:0 10px 28px var(--teal-glow)}
+.uc-btn-main:hover{opacity:.85;transform:translateY(-1px)}
+.hiw-num{transition:transform .3s,box-shadow .3s}
+.hiw-step:hover .hiw-num{transform:translateY(-4px) scale(1.08);box-shadow:0 12px 28px rgba(0,217,166,.3)}
+.tc2:hover{box-shadow:0 12px 36px rgba(0,0,0,.3)}
+.scard:hover{transform:translateY(-3px);border-color:rgba(0,217,166,.2);box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.nav-item{transition:all .18s cubic-bezier(.4,0,.2,1)}
+.nav-item:hover{background:rgba(255,255,255,.06);color:var(--white);transform:translateX(4px)}
+.nav-item.active{transform:translateX(4px)}
+.chip{transition:all .2s cubic-bezier(.34,1.56,.64,1)}
+.chip:hover,.chip.on{transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,217,166,.2)}
+.portal-btn:hover{box-shadow:0 10px 32px var(--teal-glow);transform:translateY(-3px)}
+.dl-item{transition:all .25s}
+.dl-item:hover{transform:translateX(5px);border-color:rgba(0,217,166,.2);box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.grant-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.3rem;margin-bottom:.8rem;transition:.25s;cursor:pointer}
+.grant-card:hover{border-color:rgba(0,217,166,.25);transform:translateX(4px)}
+.gc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.5rem}
+.gc-flag{font-size:1.5rem}
+.gc-amt{background:var(--gold-dim);color:var(--gold);font-size:.67rem;font-weight:700;padding:3px 9px;border-radius:8px;border:1px solid rgba(240,180,41,.2)}
+.gc-name{font-family:var(--fd);font-weight:700;font-size:.92rem;margin-bottom:.15rem}
+.gc-org{font-size:.73rem;color:var(--muted);margin-bottom:.6rem}
+.gc-match{height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;margin-bottom:.25rem}
+.gc-mf{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--teal),var(--blue))}
+.gc-ml{display:flex;justify-content:space-between;font-size:.63rem;color:var(--muted)}
+.gc-ml span:last-child{color:var(--teal);font-weight:700}
+
+/* TABLE */
+.twrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:.65rem 1rem;font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700;border-bottom:1px solid var(--border)}
+td{padding:.8rem 1rem;font-size:.84rem;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+
+/* PROGRESS BAR */
+.pbar{height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+.pfill{height:100%;border-radius:3px}
+.pft{background:linear-gradient(90deg,var(--teal),var(--blue))}
+.pfg{background:linear-gradient(90deg,var(--gold),#f5a623)}
+.pfr{background:linear-gradient(90deg,var(--red),#ee5a24)}
+
+/* CTA */
+.cta{padding:7rem 3rem;text-align:center;position:relative;z-index:1}
+.cta-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:400px;background:radial-gradient(ellipse,rgba(0,217,166,.1),transparent 70%);pointer-events:none}
+.cta h2{font-family:var(--fd);font-size:clamp(2rem,4vw,3.2rem);font-weight:700;line-height:1.1;margin-bottom:1rem}
+.cta p{color:var(--muted);margin-bottom:2.5rem}
+
+/* TESTIMONIALS */
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.tc2{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1.7rem;transition:.3s}
+.tc2:hover{border-color:rgba(0,217,166,.2);transform:translateY(-4px)}
+.ts{color:var(--gold);font-size:.82rem;margin-bottom:.7rem;letter-spacing:.08em}
+.tt{font-size:.86rem;line-height:1.7;color:var(--muted);margin-bottom:1rem;font-style:italic}
+.ta{display:flex;align-items:center;gap:.7rem}
+.tav{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;flex-shrink:0}
+.tn{font-weight:700;font-size:.86rem}
+.tu{font-size:.7rem;color:var(--teal)}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;z-index:9999;background:rgba(0,217,166,.1);border:1px solid rgba(0,217,166,.3);color:var(--white);padding:.85rem 1.3rem;border-radius:14px;font-size:.86rem;font-weight:600;display:flex;align-items:center;gap:.5rem;backdrop-filter:blur(12px);box-shadow:0 10px 40px rgba(0,0,0,.3);transform:translateX(200px);opacity:0;transition:all .35s;pointer-events:none}
+.toast.show{transform:translateX(0);opacity:1}
+
+/* FOOTER */
+footer{padding:2.5rem 3rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.8rem;position:relative;z-index:1;font-size:.8rem;color:var(--muted)}
+
+/* RESPONSIVE */
+@media(max-width:1024px){
+  .hero{grid-template-columns:1fr;padding:7rem 2rem 4rem;text-align:center}
+  .phone-wrap{display:none}
+  .hero-proof{justify-content:center}
+  .hero-stats{justify-content:center}
+  .grid-4{grid-template-columns:1fr 1fr}
+  .testi-grid{grid-template-columns:1fr 1fr}
+  .hiw-grid{grid-template-columns:1fr 1fr}
+  .hiw-grid::before{display:none}
+}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0;padding:1.2rem;padding-top:4.5rem;max-width:100vw}
+  .mobile-bar{display:flex}
+}
+@media(max-width:640px){
+  .grid-4,.grid-3,.grid-2{grid-template-columns:1fr}
+  .testi-grid{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+  .hiw-grid{grid-template-columns:1fr}
+  .land-nav{padding:.9rem 1.2rem}
+  .nav-links{display:none}
+  footer{padding:1.5rem}
+}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+
+<!-- ══════════ LANDING ══════════ -->
+<div class="view active" id="v-land">
+  <nav class="land-nav" id="lnav">
+    <div class="ln-logo" onclick="showView('v-land')">
+      <div class="logo-orb">🌐</div> UniGlobe
+    </div>
+    <ul class="nav-links">
+      <li><a href="#how-anchor">Qanday ishlaydi</a></li>
+      <li><a href="#uni-anchor">Universitetlar</a></li>
+      <li><a href="#grant-anchor">Grantlar</a></li>
+    </ul>
+    <div style="display:flex;gap:.6rem">
+      <button class="btn btn-ghost" onclick="showView('v-login')">Kirish</button>
+      <button class="btn btn-teal" onclick="showView('v-register')">Boshlash →</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <div class="hero-badge"><span class="bdot"></span> Hamma uchun bepul · Ro'yxat shart</div>
+      <h1>Xorijda o'qish<br><span class="tc">orzungi emas</span> —<br><span class="gc">rejaligi bo'lsin</span></h1>
+      <p class="hero-desc">UniGlobe orqali dunyoning top universitetlariga ariza tayyorlang. AI CV va motivatsion xatingizni tahlil qiladi, mos grantlarni topadi va rasmiy ariza portaliga yo'naltiradi.</p>
+      <div class="hero-btns">
+        <button class="btn btn-teal btn-lg" onclick="showView('v-register')">🚀 Bepul boshlash</button>
+        <button class="btn btn-ghost btn-lg" onclick="document.getElementById('how-anchor').scrollIntoView({behavior:'smooth'})">▶ Qanday ishlaydi</button>
+      </div>
+      <div class="hero-proof">
+        <div class="proof-ava">
+          <span>SH</span><span>MN</span><span>AB</span><span>DI</span><span>+</span>
+        </div>
+        <div class="proof-txt"><strong>3,200+</strong> kishi hozir tayyorlanmoqda</div>
+      </div>
+      <div class="hero-stats">
+        <div><div class="hs-num" id="c1">0</div><div class="hs-lbl">Universitetlar</div></div>
+        <div><div class="hs-num" id="c2">0</div><div class="hs-lbl">Davlatlar</div></div>
+        <div><div class="hs-num" id="c3">0</div><div class="hs-lbl">Muvaffaq tayyorlov</div></div>
+      </div>
+    </div>
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="pm-top"><div class="pm-logo">UniGlobe</div><div class="pm-dot"></div></div>
+        <div class="pm-body">
+          <div class="pm-lbl">AI Baling</div>
+          <div class="pm-score">8.7<span style="font-size:.9rem;color:var(--muted)">/10</span></div>
+          <div class="pm-barrow"><span>CV sifati</span><div class="pm-bwrap"><div class="pm-bfill" style="width:92%"></div></div><span>92%</span></div>
+          <div class="pm-barrow"><span>Letter</span><div class="pm-bwrap"><div class="pm-bfill" style="width:85%"></div></div><span>85%</span></div>
+          <div class="pm-barrow"><span>Til</span><div class="pm-bwrap"><div class="pm-bfill" style="width:78%"></div></div><span>78%</span></div>
+          <div class="pm-divider"></div>
+          <div class="pm-lbl">Mos universitetlar</div>
+          <div class="pm-row">🇩🇪 TU Berlin<span class="pm-badge bt">95% mos</span></div>
+          <div class="pm-row">🇰🇷 KAIST<span class="pm-badge bt">91% mos</span></div>
+          <div class="pm-row">🇬🇧 UCL<span class="pm-badge bg">78% mos</span></div>
+          <div class="pm-row">🇺🇸 Michigan<span class="pm-badge bb">65% mos</span></div>
+        </div>
+      </div>
+      <div class="fc fc1">
+        <div class="fc-lbl">CV Sifati</div>
+        <div class="fc-val">A'lo ✓</div>
+        <div class="fc-sub">AI tahlil tugadi</div>
+      </div>
+      <div class="fc fc2">
+        <div class="fc-lbl">Topildi</div>
+        <div class="fc-val" style="color:var(--gold)">4 grant</div>
+        <div class="fc-sub">Profilingizga mos</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="hiw" id="how-anchor">
+    <div class="hiw-inner">
+      <div style="text-align:center">
+        <div class="sec-tag">Qanday ishlaydi?</div>
+        <h2 class="sec-title">4 qadamda top universitetga <span class="tc">tayyor bo'ling</span></h2>
+        <p class="sec-sub" style="margin:0 auto">Biz hujjat yubormymiz — lekin seni professional darajada tayyorlaymiz va to'g'ri yo'naltiramiz.</p>
+      </div>
+      <div class="hiw-grid">
+        <div class="hiw-step">
+          <div class="hiw-num">1</div>
+          <h4>Profil yarating</h4>
+          <p>GPA, IELTS, yo'nalishingiz va maqsadlaringizni kiriting. HEMIS shart emas — hamma uchun ochiq.</p>
+        </div>
+        <div class="hiw-step">
+          <div class="hiw-num">2</div>
+          <h4>Hujjatlar tayyorlang</h4>
+          <p>CV va motivatsion xatingizni yuklang. AI professional darajada tahlil qiladi va yaxshilash tavsiyalari beradi.</p>
+        </div>
+        <div class="hiw-step">
+          <div class="hiw-num">3</div>
+          <h4>Universitetni tanlang</h4>
+          <p>1000+ universitetdan o'zingizga mosini toping. Har bir university uchun ariza checklist va deadline ko'rsatiladi.</p>
+        </div>
+        <div class="hiw-step">
+          <div class="hiw-num">4</div>
+          <h4>Rasmiy portolga o'ting</h4>
+          <p>Tayyor hujjatlar bilan universitetning o'z ariza portaliga yo'naltirilasiz. Biz yo'l ko'rsatamiz.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIVERSITIES -->
+  <section id="uni-anchor" style="padding:2rem 0 6rem;position:relative;z-index:1">
+    <div class="sw">
+      <div class="sec-tag">Universitetlar bazasi</div>
+      <h2 class="sec-title">1000+ universitetdan <span class="tc">o'zingiznikini</span> toping</h2>
+      <p class="sec-sub" style="margin-bottom:2.5rem">Har bir universitetning talablari, checklist va rasmiy ariza linkini bitta joyda ko'ring</p>
+      <div class="search-row">
+        <input class="s-input" type="text" id="landSearch" placeholder="🔍  Universitet yoki davlat nomi..." oninput="renderLandingUnis()">
+        <button class="btn btn-teal" onclick="renderLandingUnis()">Qidirish</button>
+      </div>
+      <div class="chip-row" id="landChips">
+        <button class="chip on" onclick="setLandChip(this,'all')">Barchasi</button>
+        <button class="chip" onclick="setLandChip(this,'DE')">🇩🇪 Germaniya</button>
+        <button class="chip" onclick="setLandChip(this,'US')">🇺🇸 AQSh</button>
+        <button class="chip" onclick="setLandChip(this,'UK')">🇬🇧 UK</button>
+        <button class="chip" onclick="setLandChip(this,'KR')">🇰🇷 Koreya</button>
+        <button class="chip" onclick="setLandChip(this,'TR')">🇹🇷 Turkiya</button>
+        <button class="chip" onclick="setLandChip(this,'JP')">🇯🇵 Yaponiya</button>
+        <button class="chip" onclick="setLandChip(this,'CA')">🇨🇦 Kanada</button>
+        <button class="chip" onclick="setLandChip(this,'FR')">🇫🇷 Fransiya</button>
+      </div>
+      <div class="uni-grid" id="landUniGrid"></div>
+      <div style="text-align:center;margin-top:2rem">
+        <button class="btn btn-ghost" onclick="showView('v-register')">Barcha universitetlarni ko'rish →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GRANT CALC -->
+  <section class="gcalc" id="grant-anchor">
+    <div class="sw">
+      <div style="display:grid;grid-template-columns:1fr 1.1fr;gap:3rem;align-items:start">
+        <div>
+          <div class="sec-tag">Grant kalkulyator</div>
+          <h2 class="sec-title">Profilingizga mos <span style="color:var(--gold)">grantlarni</span> toping</h2>
+          <p class="sec-sub" style="margin-bottom:2rem">GPA va IELTS balingizni kiriting — AI mos stipendiyalarni avtomatik topadi</p>
+          <div class="card">
+            <div style="margin-bottom:1.2rem">
+              <div style="display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.55rem">GPA (5 ballik) <span style="color:var(--teal);font-family:var(--fd);font-size:1rem;text-transform:none" id="gv">3.8</span></div>
+              <input type="range" class="range-slider" id="gs" min="2" max="5" step="0.1" value="3.8" oninput="document.getElementById('gv').textContent=parseFloat(this.value).toFixed(1);calcGrants()">
+            </div>
+            <div style="margin-bottom:1.2rem">
+              <div style="display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.55rem">IELTS bali <span style="color:var(--teal);font-family:var(--fd);font-size:1rem;text-transform:none" id="iv">7.0</span></div>
+              <input type="range" class="range-slider" id="is2" min="4" max="9" step="0.5" value="7.0" oninput="document.getElementById('iv').textContent=parseFloat(this.value).toFixed(1);calcGrants()">
+            </div>
+            <div style="margin-bottom:1.2rem">
+              <div style="font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.55rem">Yo'nalish</div>
+              <div class="chips-scroll" id="dirChips">
+                <button class="calc-chip s" onclick="selDir(this,'IT')">💻 IT / CS</button>
+                <button class="calc-chip" onclick="selDir(this,'AI')">🤖 Sun'iy intellekt</button>
+                <button class="calc-chip" onclick="selDir(this,'CYB')">🔐 Kiberxavfsizlik</button>
+                <button class="calc-chip" onclick="selDir(this,'DATA')">📊 Data Science</button>
+                <button class="calc-chip" onclick="selDir(this,'ROB')">🦾 Robototexnika</button>
+                <button class="calc-chip" onclick="selDir(this,'ENG')">⚙️ Muhandislik</button>
+                <button class="calc-chip" onclick="selDir(this,'ELEC')">⚡ Elektr muhandisligi</button>
+                <button class="calc-chip" onclick="selDir(this,'MECH')">🔧 Mexanik muhandislik</button>
+                <button class="calc-chip" onclick="selDir(this,'CHEM_ENG')">⚗️ Kimyo muhandisligi</button>
+                <button class="calc-chip" onclick="selDir(this,'CIVIL')">🏗️ Qurilish</button>
+                <button class="calc-chip" onclick="selDir(this,'AERO')">✈️ Aerokosmik</button>
+                <button class="calc-chip" onclick="selDir(this,'MED')">🏥 Tibbiyot</button>
+                <button class="calc-chip" onclick="selDir(this,'PHARM')">💊 Farmatsevtika</button>
+                <button class="calc-chip" onclick="selDir(this,'DENT')">🦷 Stomatologiya</button>
+                <button class="calc-chip" onclick="selDir(this,'BIO')">🧬 Biotexnologiya</button>
+                <button class="calc-chip" onclick="selDir(this,'VET')">🐾 Veterinariya</button>
+                <button class="calc-chip" onclick="selDir(this,'ECO')">📈 Iqtisodiyot</button>
+                <button class="calc-chip" onclick="selDir(this,'FIN')">🏦 Moliya va bank</button>
+                <button class="calc-chip" onclick="selDir(this,'MBA')">💼 Biznes / MBA</button>
+                <button class="calc-chip" onclick="selDir(this,'MKT')">📣 Marketing</button>
+                <button class="calc-chip" onclick="selDir(this,'ACC')">🧾 Buxgalteriya</button>
+                <button class="calc-chip" onclick="selDir(this,'LAW')">⚖️ Huquq</button>
+                <button class="calc-chip" onclick="selDir(this,'INTLAW')">🌐 Xalqaro huquq</button>
+                <button class="calc-chip" onclick="selDir(this,'EDU')">📚 Pedagogika</button>
+                <button class="calc-chip" onclick="selDir(this,'PSY')">🧠 Psixologiya</button>
+                <button class="calc-chip" onclick="selDir(this,'SOC')">👥 Sotsiologiya</button>
+                <button class="calc-chip" onclick="selDir(this,'MATH')">➗ Matematika</button>
+                <button class="calc-chip" onclick="selDir(this,'PHY')">⚛️ Fizika</button>
+                <button class="calc-chip" onclick="selDir(this,'CHEM')">🧪 Kimyo</button>
+                <button class="calc-chip" onclick="selDir(this,'BIO2')">🌿 Biologiya</button>
+                <button class="calc-chip" onclick="selDir(this,'ARCH')">🏛️ Arxitektura</button>
+                <button class="calc-chip" onclick="selDir(this,'DES')">🎨 Dizayn</button>
+                <button class="calc-chip" onclick="selDir(this,'JOURN')">📰 Jurnalistika</button>
+                <button class="calc-chip" onclick="selDir(this,'PHIL')">📖 Filologiya</button>
+                <button class="calc-chip" onclick="selDir(this,'HIST')">🏺 Tarix</button>
+                <button class="calc-chip" onclick="selDir(this,'POL')">🗳️ Siyosatshunoslik</button>
+                <button class="calc-chip" onclick="selDir(this,'IR')">🤝 Xalqaro munosabatlar</button>
+                <button class="calc-chip" onclick="selDir(this,'ENV')">🌱 Ekologiya</button>
+                <button class="calc-chip" onclick="selDir(this,'AGR')">🌾 Qishloq xo'jaligi</button>
+                <button class="calc-chip" onclick="selDir(this,'TUR')">🏨 Turizm & Mehmondo'stlik</button>
+                <button class="calc-chip" onclick="selDir(this,'MUS')">🎵 Musiqa</button>
+                <button class="calc-chip" onclick="selDir(this,'FILM')">🎬 Kino & Media</button>
+                <button class="calc-chip" onclick="selDir(this,'OTHER')">✨ Boshqa</button>
+              </div>
+            </div>
+            <div style="margin-bottom:1.2rem">
+              <div style="font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.55rem">Maqsad davlat</div>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap" id="ctChips">
+                <button class="calc-chip s" onclick="selCt(this,'any')">Istalgan</button>
+                <button class="calc-chip" onclick="selCt(this,'DE')">🇩🇪</button>
+                <button class="calc-chip" onclick="selCt(this,'KR')">🇰🇷</button>
+                <button class="calc-chip" onclick="selCt(this,'TR')">🇹🇷</button>
+                <button class="calc-chip" onclick="selCt(this,'JP')">🇯🇵</button>
+                <button class="calc-chip" onclick="selCt(this,'US')">🇺🇸</button>
+                <button class="calc-chip" onclick="selCt(this,'UK')">🇬🇧</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+            <div class="sec-tag" style="margin:0">Natijalar</div>
+            <div style="font-size:.8rem;color:var(--muted)">Topildi: <strong style="color:var(--teal)" id="gcnt">0</strong> ta</div>
+          </div>
+          <div id="grantResults"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section style="padding:2rem 0 6rem;position:relative;z-index:1">
+    <div class="sw">
+      <div style="text-align:center;margin-bottom:3rem">
+        <div class="sec-tag">Talabalar fikri</div>
+        <h2 class="sec-title">Ular muvaffaqiyatga <span class="tc">erishdi</span></h2>
+      </div>
+      <div class="testi-grid">
+        <div class="tc2">
+          <div class="ts">★★★★★</div>
+          <div class="tt">"UniGlobe bo'lmasida TU Berlin ga topshirishni hatto o'ylamas edim. AI CV ni tahlil qilib juda aniq tavsiyalar berdi. Checklist orqali hech narsani o'tkazib yubormadim!"</div>
+          <div class="ta"><div class="tav" style="background:linear-gradient(135deg,#00d9a6,#3b6ef6)">AF</div><div><div class="tn">Asilbek Fayzullayev</div><div class="tu">🇩🇪 TU Berlin — Computer Science</div></div></div>
+        </div>
+        <div class="tc2">
+          <div class="ts">★★★★★</div>
+          <div class="tt">"Men universitétda o'qimayman, lekin xorijga o'qishga bormoqchi edim. UniGlobe menga ham yo'l ko'rsatdi — IELTS tayyorlash, grant topish, hujjat yozish hammasi tushuntirildi."</div>
+          <div class="ta"><div class="tav" style="background:linear-gradient(135deg,#f0b429,#ee5a24)">ZM</div><div><div class="tn">Zulfiya Mirzayeva</div><div class="tu">🇹🇷 Ankara Univ. — Farmatsevtika</div></div></div>
+        </div>
+        <div class="tc2">
+          <div class="ts">★★★★★</div>
+          <div class="tt">"Motivatsion xatimni AI 3 marta yaxshiladi. Oxirida KAIST dan qabul xati keldiki, ishonmadim! Eng muhimi — rasmiy portal linkini to'g'ridan-to'g'ri ko'rsatdi."</div>
+          <div class="ta"><div class="tav" style="background:linear-gradient(135deg,#3b6ef6,#a855f7)">NK</div><div><div class="tn">Nilufar Karimova</div><div class="tu">🇰🇷 KAIST — Biotexnologiya</div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="cta-glow"></div>
+    <div class="sec-tag">Bugun boshlang</div>
+    <h2>Xorijiy ta'lim eshiklari<br><span style="color:var(--teal)">sizni kutmoqda</span></h2>
+    <p>Talaba yoki talaba bo'lmagan — farqi yo'q. Hamma uchun bepul.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-teal btn-lg" onclick="showView('v-register')">🚀 Hozir boshlash — Bepul</button>
+      <button class="btn btn-ghost btn-lg" onclick="showView('v-login')">Kirish</button>
+    </div>
+  </section>
+
+  <footer>
+    <div>© 2026 <strong style="color:var(--teal)">UniGlobe</strong> — Ahatova Dilshoda Bahodir qizi</div>
+    <div style="color:var(--muted2)">"Mirzo Ulug'bek vorislari" respublika tanlovi</div>
+  </footer>
+</div>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div class="view" id="v-login">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo" onclick="showView('v-land')"><div class="logo-orb">🌐</div> UniGlobe</div>
+      <div class="auth-title">Xush kelibsiz 👋</div>
+      <div class="auth-sub">Akkauntingizga kiring</div>
+      <div class="err" id="lerr">Email yoki parol noto'g'ri</div>
+      <div class="fg"><label class="fl">Email</label><input class="fi" type="email" id="lem" placeholder="siz@email.com"></div>
+      <div class="fg"><label class="fl">Parol</label><input class="fi" type="password" id="lps" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn btn-teal btn-full" onclick="doLogin()" style="margin-top:.5rem">Kirish →</button>
+      <div style="text-align:center;margin-top:1.2rem;font-size:.83rem;color:var(--muted)">
+        Akkaunt yo'qmi? <span class="alink" onclick="showView('v-register')">Ro'yxatdan o'tish</span><br>
+        <span class="alink" onclick="demoLogin()" style="margin-top:.5rem;display:inline-block">🎓 Demo bilan kirish</span>
+      </div>
+      <div style="text-align:center;margin-top:.8rem"><span class="alink" style="color:var(--muted);font-size:.8rem" onclick="showView('v-land')">← Bosh sahifa</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ REGISTER ══════════ -->
+<div class="view" id="v-register">
+  <div class="auth-wrap">
+    <div class="auth-card" style="max-width:500px">
+      <div class="auth-logo" onclick="showView('v-land')"><div class="logo-orb">🌐</div> UniGlobe</div>
+      <div class="auth-title">Hisob yarating 🎓</div>
+      <div class="auth-sub">Talaba, bitiruvchi yoki istalgan kishi — hamma uchun bepul</div>
+      <div class="err" id="rerr"></div>
+      <div class="form-row">
+        <div class="fg"><label class="fl">Ism *</label><input class="fi" id="rfn" placeholder="Sardor"></div>
+        <div class="fg"><label class="fl">Familiya *</label><input class="fi" id="rln" placeholder="Yusupov"></div>
+      </div>
+      <div class="fg"><label class="fl">Email *</label><input class="fi" type="email" id="rem" placeholder="siz@email.com"></div>
+      <div class="form-row">
+        <div class="fg"><label class="fl">Parol *</label><input class="fi" type="password" id="rps" placeholder="min. 6 ta belgi"></div>
+        <div class="fg"><label class="fl">Yoshi</label><input class="fi" type="number" id="rage" placeholder="18" min="14" max="60"></div>
+      </div>
+      <div class="form-row">
+        <div class="fg">
+          <label class="fl">Maqsad yo'nalish</label>
+          <select class="fi" id="rdir">
+              <optgroup label="💻 Texnologiya">
+                <option>Kompyuter fanlari</option>
+                <option>Sun'iy intellekt</option>
+                <option>Kiberxavfsizlik</option>
+                <option>Ma'lumotlar fanlari (Data Science)</option>
+                <option>Dasturiy ta'minot muhandisligi</option>
+                <option>Robototexnika</option>
+              </optgroup>
+              <optgroup label="⚙️ Muhandislik">
+                <option>Muhandislik (umumiy)</option>
+                <option>Elektr muhandisligi</option>
+                <option>Mexanik muhandislik</option>
+                <option>Kimyo muhandisligi</option>
+                <option>Qurilish muhandisligi</option>
+                <option>Aerokosmik muhandislik</option>
+              </optgroup>
+              <optgroup label="🏥 Tibbiyot va biologiya">
+                <option>Tibbiyot</option>
+                <option>Farmatsevtika</option>
+                <option>Stomatologiya</option>
+                <option>Biotexnologiya</option>
+                <option>Veterinariya</option>
+                <option>Biologiya</option>
+              </optgroup>
+              <optgroup label="📈 Iqtisodiyot va biznes">
+                <option>Iqtisodiyot</option>
+                <option>Moliya va bank</option>
+                <option>Biznes boshqaruvi (MBA)</option>
+                <option>Marketing</option>
+                <option>Buxgalteriya va audit</option>
+              </optgroup>
+              <optgroup label="⚖️ Ijtimoiy fanlar">
+                <option>Huquq</option>
+                <option>Xalqaro huquq</option>
+                <option>Siyosatshunoslik</option>
+                <option>Xalqaro munosabatlar</option>
+                <option>Sotsiologiya</option>
+                <option>Psixologiya</option>
+                <option>Pedagogika</option>
+              </optgroup>
+              <optgroup label="🔬 Tabiiy fanlar">
+                <option>Matematika</option>
+                <option>Fizika</option>
+                <option>Kimyo</option>
+                <option>Ekologiya</option>
+                <option>Qishloq xo'jaligi</option>
+              </optgroup>
+              <optgroup label="🎨 Ijodiy yo'nalishlar">
+                <option>Arxitektura</option>
+                <option>Dizayn (Grafik, UX)</option>
+                <option>Jurnalistika va media</option>
+                <option>Filologiya va tilshunoslik</option>
+                <option>Tarix</option>
+                <option>Turizm va mehmondo'stlik</option>
+                <option>Musiqa</option>
+                <option>Kino va multimedia</option>
+              </optgroup>
+              <option>Boshqa</option>
+            </select>
+        </div>
+        <div class="fg">
+          <label class="fl">Holati</label>
+          <select class="fi" id="rstatus">
+            <option>Maktab o'quvchisi</option>
+            <option>Maktab bitiruvchisi</option>
+            <option>Talaba (1-4 kurs)</option>
+            <option>Magistr talabasi</option>
+            <option>Ishlovchi</option>
+            <option>Boshqa</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-teal btn-full" onclick="doRegister()" style="margin-top:.5rem">Ro'yxatdan o'tish →</button>
+      <div style="text-align:center;margin-top:1.2rem;font-size:.83rem;color:var(--muted)">
+        Akkaunt bormi? <span class="alink" onclick="showView('v-login')">Kirish</span> &nbsp;|&nbsp;
+        <span class="alink" style="color:var(--muted)" onclick="showView('v-land')">← Bosh sahifa</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ APP SHELL ══════════ -->
+<div class="app-shell" id="appShell">
+  <div class="mobile-bar">
+    <div style="display:flex;align-items:center;gap:.5rem;font-family:var(--fd);font-weight:700"><div class="logo-orb" style="width:26px;height:26px;font-size:.7rem">🌐</div> UniGlobe</div>
+    <button class="mob-toggle" onclick="toggleSB()">☰</button>
+  </div>
+  <aside class="sidebar" id="sb">
+    <div class="sb-logo"><div class="logo-orb">🌐</div> UniGlobe</div>
+    <div class="sb-section">Asosiy</div>
+    <div class="nav-item active" id="ni-dash" onclick="goPage('dash')"><span class="nav-icon">📊</span> Dashboard</div>
+    <div class="nav-item" id="ni-profile" onclick="goPage('profile')"><span class="nav-icon">👤</span> Profilim</div>
+    <div class="sb-section">Qidiruv</div>
+    <div class="nav-item" id="ni-unis" onclick="goPage('unis')"><span class="nav-icon">🏛️</span> Universitetlar</div>
+    <div class="nav-item" id="ni-grants" onclick="goPage('grants')"><span class="nav-icon">💰</span> Grantlar</div>
+    <div class="nav-item" id="ni-deadlines" onclick="goPage('deadlines')"><span class="nav-icon">⏰</span> Muddatlar</div>
+    <div class="sb-section">Mening</div>
+    <div class="nav-item" id="ni-myapps" onclick="goPage('myapps')"><span class="nav-icon">📋</span> Ro'yxatim</div>
+    <div class="nav-item" id="ni-settings" onclick="goPage('settings')"><span class="nav-icon">⚙️</span> Sozlamalar</div>
+    <div class="sb-bottom">
+      <div class="user-pill">
+        <div class="u-ava" id="sbAva">?</div>
+        <div><div class="u-name" id="sbName">—</div><div class="u-plan">Bepul tarif</div></div>
+      </div>
+      <div class="nav-item" onclick="doLogout()" style="margin-top:.3rem;color:var(--muted)"><span class="nav-icon">🚪</span> Chiqish</div>
+    </div>
+  </aside>
+  <main class="main" id="mainArea">
+
+    <!-- DASHBOARD -->
+    <div id="pg-dash">
+      <div class="page-head">
+        <div><div class="pg-title">Dashboard 📊</div><div class="pg-sub">Tayyorgarligingizdagi progress</div></div>
+        <button class="btn btn-teal btn-sm" onclick="goPage('unis')">+ Universitet qo'shish</button>
+      </div>
+      <div class="welcome">
+        <div class="wt"><h2 id="wname">Xush kelibsiz! 👋</h2><p>Profilingizni to'ldiring va AI tahlilini boshlang</p></div>
+        <div class="ai-widget">
+          <div class="ai-ring"><svg viewBox="0 0 58 58" width="58" height="58"><circle class="rb" cx="29" cy="29" r="24"/><circle class="rf" id="aiRf" cx="29" cy="29" r="24"/></svg><div class="rl" id="aiScore">—</div></div>
+          <div><div style="font-family:var(--fd);font-weight:700;font-size:.95rem">AI Bali</div><div style="font-size:.72rem;color:var(--teal)" id="aiLvl">Profil to'liq emas</div><div style="font-size:.7rem;color:var(--muted)">Hujjat tahlili</div></div>
+        </div>
+      </div>
+      <div class="grid-4">
+        <div class="scard"><div class="sc-ico">🏛️</div><div class="sc-val" style="color:var(--teal)" id="dWL">0</div><div class="sc-lbl">Tanlangan universitetlar</div></div>
+        <div class="scard"><div class="sc-ico">📄</div><div class="sc-val" style="color:var(--blue)" id="dDocs">0</div><div class="sc-lbl">Yuklangan hujjatlar</div></div>
+        <div class="scard"><div class="sc-ico">💰</div><div class="sc-val" style="color:var(--gold)" id="dGrants">0</div><div class="sc-lbl">Mos grantlar</div></div>
+        <div class="scard"><div class="sc-ico">⏰</div><div class="sc-val" style="color:var(--red)" id="dUrgent">0</div><div class="sc-lbl">Yaqin muddatlar</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="ctitle">📋 Tanlangan universitetlar</div>
+          <div id="dashWL"></div>
+        </div>
+        <div class="card">
+          <div class="ctitle">🤖 AI Tahlil holati</div>
+          <div id="dashAI"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="pg-profile" style="display:none">
+      <div class="page-head">
+        <div><div class="pg-title">Profilim 👤</div><div class="pg-sub">Shaxsiy va akademik ma'lumotlar</div></div>
+        <div style="display:flex;gap:.5rem">
+          <button class="edit-btn" id="editBtn" onclick="toggleEdit()">✏️ Tahrirlash</button>
+          <button class="save-btn" id="saveBtn" onclick="saveProfile()">💾 Saqlash</button>
+        </div>
+      </div>
+      <div class="prof-header">
+        <div class="p-ava" id="pAva">?</div>
+        <div class="p-info">
+          <h2 id="pFullName">—</h2>
+          <p id="pSubTitle">—</p>
+          <div class="p-badges" id="pBadges"></div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:1.4rem">
+        <div class="card">
+          <div class="ctitle">👤 Shaxsiy ma'lumotlar</div>
+          <div class="fg"><label class="fl">Ism</label><input class="fi" id="pf1" readonly></div>
+          <div class="fg"><label class="fl">Familiya</label><input class="fi" id="pf2" readonly></div>
+          <div class="fg"><label class="fl">Email</label><input class="fi" id="pf3" readonly></div>
+          <div class="fg"><label class="fl">Telefon</label><input class="fi" id="pf4" placeholder="+998 XX XXX XX XX" readonly></div>
+          <div class="fg"><label class="fl">Holati</label><select class="fi" id="pf5" disabled>
+            <option>Maktab o'quvchisi</option><option>Maktab bitiruvchisi</option>
+            <option>Talaba (1-4 kurs)</option><option>Magistr talabasi</option><option>Ishlovchi</option><option>Boshqa</option>
+          </select></div>
+          <div class="fg"><label class="fl">Tug'ilgan sana</label><input class="fi" type="date" id="pf6" readonly></div>
+        </div>
+        <div class="card">
+          <div class="ctitle">🎓 Akademik ma'lumotlar</div>
+          <div class="fg"><label class="fl">Maqsad yo'nalish</label><input class="fi" id="pf7" readonly></div>
+          <div class="fg"><label class="fl">Ta'lim muassasasi (agar bo'lsa)</label><input class="fi" id="pf8" placeholder="Toshkent DTU yoki yo'q" readonly></div>
+          <div class="fg"><label class="fl">GPA (5 ballik)</label><div style="display:flex;gap:.5rem;align-items:center"><input class="fi" type="number" id="pf9" min="1" max="5" step="0.1" placeholder="3.8" readonly style="flex:1"><span style="font-family:var(--fd);font-size:1rem;font-weight:700;color:var(--teal)" id="pg-show">—</span></div></div>
+          <div class="fg"><label class="fl">IELTS bali</label><div style="display:flex;gap:.5rem;align-items:center"><input class="fi" type="number" id="pf10" min="1" max="9" step="0.5" placeholder="7.0" readonly style="flex:1"><span style="font-family:var(--fd);font-size:1rem;font-weight:700;color:var(--teal)" id="pi-show">—</span></div></div>
+          <div class="fg"><label class="fl">TOEFL (agar bo'lsa)</label><input class="fi" type="number" id="pf11" placeholder="95" readonly></div>
+          <div class="fg"><label class="fl">SAT (agar bo'lsa)</label><input class="fi" type="number" id="pf12" placeholder="1200" readonly></div>
+          <div class="fg"><label class="fl">Maqsad davlatlar</label><input class="fi" id="pf13" placeholder="Germaniya, Koreya, UK" readonly></div>
+        </div>
+      </div>
+      <!-- Hujjatlar -->
+      <div class="card" style="margin-bottom:1.4rem">
+        <div class="ctitle">📎 Hujjatlar & AI Tahlil</div>
+        <div class="grid-3">
+          <div>
+            <div style="font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">CV / Rezyume</div>
+            <div id="cv-list"></div>
+            <label class="upload-zone"><input type="file" accept=".pdf,.docx" onchange="addFile(this,'cv')"><div style="font-size:.82rem">📄 CV yuklash</div><div style="font-size:.7rem;color:var(--muted)">PDF yoki DOCX</div></label>
+          </div>
+          <div>
+            <div style="font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">Motivatsion xat</div>
+            <div id="ml-list"></div>
+            <label class="upload-zone"><input type="file" accept=".pdf,.docx" onchange="addFile(this,'ml')"><div style="font-size:.82rem">📝 Letter yuklash</div><div style="font-size:.7rem;color:var(--muted)">PDF yoki DOCX</div></label>
+          </div>
+          <div>
+            <div style="font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">Diplom / Attestat</div>
+            <div id="dp-list"></div>
+            <label class="upload-zone"><input type="file" accept=".pdf,.jpg,.png" onchange="addFile(this,'dp')"><div style="font-size:.82rem">🎓 Diplom yuklash</div><div style="font-size:.7rem;color:var(--muted)">PDF yoki rasm</div></label>
+          </div>
+        </div>
+        <div class="ai-analyze" style="margin-top:1.2rem">
+          <div style="text-align:center;margin-bottom:1rem">
+            <div class="ai-score-ring">
+              <svg viewBox="0 0 90 90" width="90" height="90">
+                <circle class="rbb" cx="45" cy="45" r="40"/>
+                <circle class="rff" id="aiRingBig" cx="45" cy="45" r="40"/>
+              </svg>
+              <div class="rsl"><span class="rn" id="aiNumBig">—</span><span class="rd">/10</span></div>
+            </div>
+            <div style="font-size:.72rem;color:var(--muted);margin-top:.3rem">CV yuklangandan so'ng baholanadi</div>
+          </div>
+          <div class="mrow"><div class="mlbl">CV sifati</div><div class="mbar"><div class="mfill ft" id="m1" style="width:0%"></div></div><div class="mpct" id="m1p">—</div></div>
+          <div class="mrow"><div class="mlbl">Motivatsion xat</div><div class="mbar"><div class="mfill ft" id="m2" style="width:0%"></div></div><div class="mpct" id="m2p">—</div></div>
+          <div class="mrow"><div class="mlbl">Til darajasi</div><div class="mbar"><div class="mfill fg2" id="m3" style="width:0%"></div></div><div class="mpct" id="m3p">—</div></div>
+          <div class="mrow"><div class="mlbl">Loyiha tajribasi</div><div class="mbar"><div class="mfill fr" id="m4" style="width:0%"></div></div><div class="mpct" id="m4p">—</div></div>
+          <div class="ai-recs" id="aiRecsBox" style="display:none">
+            <div class="ai-recs-title">AI Tavsiyalari</div>
+            <div id="aiRecsList"></div>
+          </div>
+          <button class="btn btn-teal btn-full" style="margin-top:1rem" onclick="runAI()">🤖 AI tahlil boshlash</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- UNIVERSITIES PAGE -->
+    <div id="pg-unis" style="display:none">
+      <div class="page-head">
+        <div><div class="pg-title">Universitetlar 🏛️</div><div class="pg-sub">Tanlang va ro'yxatingizga qo'shing</div></div>
+      </div>
+      <div class="search-row">
+        <input class="s-input" type="text" id="appSearch" placeholder="🔍  Universitet yoki davlat..." oninput="renderAppUnis()">
+        <button class="btn btn-teal" onclick="renderAppUnis()">Qidirish</button>
+      </div>
+      <div class="chip-row" id="appChips">
+        <button class="chip on" onclick="setAppChip(this,'all')">Barchasi</button>
+        <button class="chip" onclick="setAppChip(this,'DE')">🇩🇪 Germaniya</button>
+        <button class="chip" onclick="setAppChip(this,'US')">🇺🇸 AQSh</button>
+        <button class="chip" onclick="setAppChip(this,'UK')">🇬🇧 UK</button>
+        <button class="chip" onclick="setAppChip(this,'KR')">🇰🇷 Koreya</button>
+        <button class="chip" onclick="setAppChip(this,'TR')">🇹🇷 Turkiya</button>
+        <button class="chip" onclick="setAppChip(this,'JP')">🇯🇵 Yaponiya</button>
+        <button class="chip" onclick="setAppChip(this,'CA')">🇨🇦 Kanada</button>
+        <button class="chip" onclick="setAppChip(this,'FR')">🇫🇷 Fransiya</button>
+      </div>
+      <div class="uni-grid" id="appUniGrid"></div>
+    </div>
+
+    <!-- GRANTS PAGE -->
+    <div id="pg-grants" style="display:none">
+      <div class="page-head"><div><div class="pg-title">Grantlar 💰</div><div class="pg-sub">Profilingizga mos stipendiyalar</div></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:2rem;align-items:start">
+        <div class="card">
+          <div class="ctitle">🔍 Filtr</div>
+          <div style="margin-bottom:1.2rem"><div style="display:flex;justify-content:space-between;font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.5rem">GPA <span style="color:var(--teal);font-family:var(--fd);font-size:.95rem;text-transform:none" id="gv2">3.8</span></div><input type="range" class="range-slider" id="gs2" min="2" max="5" step="0.1" value="3.8" oninput="document.getElementById('gv2').textContent=parseFloat(this.value).toFixed(1);calcGrantsApp()"></div>
+          <div style="margin-bottom:1.2rem"><div style="display:flex;justify-content:space-between;font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.5rem">IELTS <span style="color:var(--teal);font-family:var(--fd);font-size:.95rem;text-transform:none" id="iv2">7.0</span></div><input type="range" class="range-slider" id="is3" min="4" max="9" step="0.5" value="7.0" oninput="document.getElementById('iv2').textContent=parseFloat(this.value).toFixed(1);calcGrantsApp()"></div>
+          <div style="margin-bottom:1rem"><div style="font-size:.76rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">Yo'nalish</div><div class="chips-scroll" id="dc2">
+            <button class="calc-chip s" onclick="selDirApp(this,'IT')">💻 IT / CS</button>
+            <button class="calc-chip" onclick="selDirApp(this,'AI')">🤖 Sun'iy intellekt</button>
+            <button class="calc-chip" onclick="selDirApp(this,'CYB')">🔐 Kiberxavfsizlik</button>
+            <button class="calc-chip" onclick="selDirApp(this,'DATA')">📊 Data Science</button>
+            <button class="calc-chip" onclick="selDirApp(this,'ROB')">🦾 Robototexnika</button>
+            <button class="calc-chip" onclick="selDirApp(this,'ENG')">⚙️ Muhandislik</button>
+            <button class="calc-chip" onclick="selDirApp(this,'ELEC')">⚡ Elektr muhandisligi</button>
+            <button class="calc-chip" onclick="selDirApp(this,'MECH')">🔧 Mexanik muhandislik</button>
+            <button class="calc-chip" onclick="selDirApp(this,'CHEM_ENG')">⚗️ Kimyo muhandisligi</button>
+            <button class="calc-chip" onclick="selDirApp(this,'CIVIL')">🏗️ Qurilish</button>
+            <button class="calc-chip" onclick="selDirApp(this,'AERO')">✈️ Aerokosmik</button>
+            <button class="calc-chip" onclick="selDirApp(this,'MED')">🏥 Tibbiyot</button>
+            <button class="calc-chip" onclick="selDirApp(this,'PHARM')">💊 Farmatsevtika</button>
+            <button class="calc-chip" onclick="selDirApp(this,'DENT')">🦷 Stomatologiya</button>
+            <button class="calc-chip" onclick="selDirApp(this,'BIO')">🧬 Biotexnologiya</button>
+            <button class="calc-chip" onclick="selDirApp(this,'VET')">🐾 Veterinariya</button>
+            <button class="calc-chip" onclick="selDirApp(this,'ECO')">📈 Iqtisodiyot</button>
+            <button class="calc-chip" onclick="selDirApp(this,'FIN')">🏦 Moliya va bank</button>
+            <button class="calc-chip" onclick="selDirApp(this,'MBA')">💼 Biznes / MBA</button>
+            <button class="calc-chip" onclick="selDirApp(this,'MKT')">📣 Marketing</button>
+            <button class="calc-chip" onclick="selDirApp(this,'LAW')">⚖️ Huquq</button>
+            <button class="calc-chip" onclick="selDirApp(this,'INTLAW')">🌐 Xalqaro huquq</button>
+            <button class="calc-chip" onclick="selDirApp(this,'EDU')">📚 Pedagogika</button>
+            <button class="calc-chip" onclick="selDirApp(this,'PSY')">🧠 Psixologiya</button>
+            <button class="calc-chip" onclick="selDirApp(this,'MATH')">➗ Matematika</button>
+            <button class="calc-chip" onclick="selDirApp(this,'PHY')">⚛️ Fizika</button>
+            <button class="calc-chip" onclick="selDirApp(this,'CHEM')">🧪 Kimyo</button>
+            <button class="calc-chip" onclick="selDirApp(this,'ARCH')">🏛️ Arxitektura</button>
+            <button class="calc-chip" onclick="selDirApp(this,'DES')">🎨 Dizayn</button>
+            <button class="calc-chip" onclick="selDirApp(this,'JOURN')">📰 Jurnalistika</button>
+            <button class="calc-chip" onclick="selDirApp(this,'POL')">🗳️ Siyosatshunoslik</button>
+            <button class="calc-chip" onclick="selDirApp(this,'IR')">🤝 Xalqaro munosabatlar</button>
+            <button class="calc-chip" onclick="selDirApp(this,'ENV')">🌱 Ekologiya</button>
+            <button class="calc-chip" onclick="selDirApp(this,'AGR')">🌾 Qishloq xo'jaligi</button>
+            <button class="calc-chip" onclick="selDirApp(this,'TUR')">🏨 Turizm</button>
+            <button class="calc-chip" onclick="selDirApp(this,'OTHER')">✨ Boshqa</button>
+          </div></div>
+          <button class="btn btn-teal btn-full" onclick="calcGrantsApp()">Topish</button>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+            <div style="font-weight:700">Topilgan grantlar</div>
+            <div style="font-size:.8rem;color:var(--muted)"><strong style="color:var(--teal)" id="gcnt2">0</strong> ta</div>
+          </div>
+          <div id="grantResultsApp"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEADLINES PAGE -->
+    <div id="pg-deadlines" style="display:none">
+      <div class="page-head"><div><div class="pg-title">Muddatlar ⏰</div><div class="pg-sub">Hech narsani o'tkazib yubormang</div></div></div>
+      <div id="dlList"></div>
+    </div>
+
+    <!-- MY LIST PAGE -->
+    <div id="pg-myapps" style="display:none">
+      <div class="page-head">
+        <div><div class="pg-title">Ro'yxatim 📋</div><div class="pg-sub">Tanlagan universitetlaringiz va ularning holati</div></div>
+      </div>
+      <div class="grid-4" style="margin-bottom:1.4rem">
+        <div class="scard"><div class="sc-val" style="color:var(--teal)" id="mwl">0</div><div class="sc-lbl">Jami tanlangan</div></div>
+        <div class="scard"><div class="sc-val" style="color:var(--teal)" id="mok">0</div><div class="sc-lbl">Hujjat tayyor</div></div>
+        <div class="scard"><div class="sc-val" style="color:var(--gold)" id="mpg">0</div><div class="sc-lbl">Tayyorlanmoqda</div></div>
+        <div class="scard"><div class="sc-val" style="color:var(--red)" id="murg">0</div><div class="sc-lbl">Urgent deadline</div></div>
+      </div>
+      <div class="card">
+        <div class="twrap">
+          <table>
+            <thead><tr><th>Universitet</th><th>Yo'nalish</th><th>Deadline</th><th>Portal</th><th>Holat</th><th>Amal</th></tr></thead>
+            <tbody id="wlBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div id="pg-settings" style="display:none">
+      <div class="page-head"><div><div class="pg-title">Sozlamalar ⚙️</div><div class="pg-sub">Akkaunt va bildirishnomalar</div></div></div>
+      <div class="stgs">
+        <h3>🔔 Bildirishnomalar</h3>
+        <div class="srow"><div class="si"><h4>Deadline eslatmalar</h4><p>Ariza muddati yaqinlashganda xabar</p></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="srow"><div class="si"><h4>Yangi grantlar</h4><p>Profilingizga mos yangi stipendiya topilganda</p></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="srow"><div class="si"><h4>AI tavsiyalar</h4><p>Hujjatlarni yaxshilash bo'yicha yangi tavsiya</p></div><div class="tog" onclick="this.classList.toggle('on')"></div></div>
+        <div class="srow"><div class="si"><h4>Haftalik hisobot</h4><p>Progress haqida haftalik xulosa</p></div><div class="tog" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+      <div class="stgs">
+        <h3>🔒 Xavfsizlik</h3>
+        <div class="srow"><div class="si"><h4>Parolni o'zgartirish</h4><p>Joriy parolingizni yangilang</p></div><button class="btn btn-ghost btn-sm" onclick="showToast('Parol o\'zgartirish emailga yuborildi ✉️')">O'zgartirish</button></div>
+        <div class="srow"><div class="si"><h4>Ikki bosqichli autentifikatsiya</h4><p>Qo'shimcha xavfsizlik</p></div><div class="tog" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+      <div class="stgs">
+        <h3>🌐 Til va ko'rinish</h3>
+        <div class="srow"><div class="si"><h4>Interfeys tili</h4><p>Hozir: O'zbek tili</p></div>
+          <select class="fi" style="width:auto;padding:.38rem .8rem"><option>O'zbek</option><option>Русский</option><option>English</option></select>
+        </div>
+        <div class="srow"><div class="si"><h4>Email xabarnoma</h4><p>Yangiliklar va takliflar</p></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+      <div class="stgs">
+        <h3>📦 Tarif rejasi</h3>
+        <div class="srow"><div class="si"><h4>Hozirgi: <span style="color:var(--teal)">Bepul</span></h4><p>10 ta universitet · Asosiy AI · 3 ta fayl</p></div><button class="btn btn-teal btn-sm" onclick="showToast('Premium tez orada! 🚀')">Premium — $9/oy</button></div>
+      </div>
+      <div class="danger">
+        <h3>⚠️ Xavfli zona</h3>
+        <p>Bu amallar qaytarib bo'lmaydi.</p>
+        <div style="display:flex;gap:.8rem;flex-wrap:wrap">
+          <button class="btn btn-red btn-sm" onclick="clearData()">🗑️ Barcha ma'lumotlarni o'chirish</button>
+          <button class="btn btn-red btn-sm" onclick="doLogout()">🚪 Chiqish</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- UNI DETAIL MODAL -->
+<div class="modal-bg" id="uniModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">✅ <span id="toastTxt">Muvaffaqiyatli!</span></div>
+
+<script>
+// ══════════════════════════════
+// STARS
+// ══════════════════════════════
+const cv2=document.getElementById('stars'),cx2=cv2.getContext('2d');let st2=[];
+function rs(){cv2.width=innerWidth;cv2.height=innerHeight}
+function is(){st2=[];for(let i=0;i<160;i++)st2.push({x:Math.random()*cv2.width,y:Math.random()*cv2.height,r:Math.random()*1.1+.2,o:Math.random()*.5+.1,d:Math.random()>.5?1:-1,s:Math.random()*.3+.1})}
+function ds(){cx2.clearRect(0,0,cv2.width,cv2.height);st2.forEach(s=>{s.o+=s.s*.005*s.d;if(s.o>.65||s.o<.08)s.d*=-1;cx2.beginPath();cx2.arc(s.x,s.y,s.r,0,Math.PI*2);cx2.fillStyle=`rgba(0,217,166,${s.o})`;cx2.fill()});requestAnimationFrame(ds)}
+rs();is();ds();addEventListener('resize',()=>{rs();is()});
+
+// ══════════════════════════════
+// DATA
+// ══════════════════════════════
+const UNIS=[
+  {name:'TU Berlin',code:'DE',flag:'🇩🇪',rank:'QS #154',days:22,tags:['Bepul ta\'lim','Inglizcha'],program:'CS, Muhandislik, Fizika',portal:'https://www.tu.berlin/en/studyingattu/applying',deadline:'15 Aprel 2026',
+   checklist:['CV (inglizcha, 2 sahifa)','Motivatsion xat (1-1.5 sahifa)','Bakalavr diplomasi (tasdiqlangan tarjima)','IELTS/TOEFL natijalari','2 ta tavsiya xati','Portfolio (muhandislik uchun)']},
+  {name:'LMU München',code:'DE',flag:'🇩🇪',rank:'QS #59',days:38,tags:['Bepul','Top-100'],program:'Tibbiyot, Fizika, Iqtisodiyot',portal:'https://www.lmu.de/en/study/international-applicants/',deadline:'1 May 2026',
+   checklist:['Ariza formasi (online to\'ldirish)','APS sertifikati (O\'zbekiston uchun majburiy)','Bakalavr diplomasi va transkript','Nemis yoki ingliz tili sertifikati','Motivatsion xat','Pasport nusxasi']},
+  {name:'RWTH Aachen',code:'DE',flag:'🇩🇪',rank:'QS #106',days:52,tags:['Bepul','Muhandislik'],program:'Muhandislik, IT, Arxitektura',portal:'https://www.rwth-aachen.de/go/id/jmst',deadline:'15 May 2026',
+   checklist:['uni-assist orqali ariza','CV (Europass format)','Motivatsion xat','Bakalavr diplomasi','IELTS 6.5+ yoki TestDaF','APS sertifikati']},
+  {name:'MIT',code:'US',flag:'🇺🇸',rank:'QS #1',days:266,tags:['Grant','Top-5'],program:'IT, Muhandislik, Fan',portal:'https://apply.mit.edu',deadline:'15 Dekabr 2026',
+   checklist:['Onlayn ariza (apply.mit.edu)','Statement of Purpose (2 sahifa)','CV/Resume (1 sahifa)','3 ta tavsiya xati (professor)','GRE natijalari','IELTS/TOEFL (min 7.5/100)','Ilmiy maqolalar (bo\'lsa)']},
+  {name:'Stanford University',code:'US',flag:'🇺🇸',rank:'QS #3',days:252,tags:['Grant','Top-5'],program:'IT, Biznes, Muhandislik',portal:'https://gradadmissions.stanford.edu',deadline:'1 Dekabr 2026',
+   checklist:['Stanford online ariza tizimi','Motivatsion essay (3 savol)','Resume/CV','3 ta academic reference','GRE skori','IELTS min 7.0 / TOEFL min 89','Transkript va diploma']},
+  {name:'UC Berkeley',code:'US',flag:'🇺🇸',rank:'QS #10',days:240,tags:['Grant','Top-10'],program:'CS, Muhandislik, Iqtisodiyot',portal:'https://grad.berkeley.edu/admissions/',deadline:'20 Noyabr 2026',
+   checklist:['Onlayn ariza (online.berkeley.edu)','Statement of Purpose','Personal History Statement','3 ta tavsiya xati','Transkript','IELTS 7.0+','GRE (fakultetga bog\'liq)']},
+  {name:'UCL London',code:'UK',flag:'🇬🇧',rank:'QS #9',days:98,tags:['Top-10','Grant'],program:'Huquq, Iqtisodiyot, Muhandislik',portal:'https://www.ucl.ac.uk/prospective-students/graduate/applying',deadline:'30 Iyun 2026',
+   checklist:['UCL onlayn ariza portali','Personal Statement (1 sahifa)','CV (2 sahifa)','2 ta academic reference','Transkript va diplom','IELTS min 7.0 (6.5 har band)','Hujjatlar skanerlangan PDF']},
+  {name:'University of Edinburgh',code:'UK',flag:'🇬🇧',rank:'QS #27',days:83,tags:['Inglizcha'],program:'CS, Fizika, Biologiya',portal:'https://www.ed.ac.uk/studying/applying',deadline:'15 Iyun 2026',
+   checklist:['UCAS/Edinburgh portalida ariza','Personal Statement','CV','2 ta tavsiya xati','Diplom va transkript','IELTS min 6.5']},
+  {name:'KAIST',code:'KR',flag:'🇰🇷',rank:'QS #42',days:27,tags:['Grant','Inglizcha'],program:'IT, Muhandislik, Fizika',portal:'https://admission.kaist.ac.kr',deadline:'20 Aprel 2026',
+   checklist:['KAIST onlayn tizim','Ilmiy maqsad bayonoti (SOP)','CV (inglizcha)','3 ta professor tavsiyasi','IELTS/TOEFL sertifikati','Diplom va transkript (inglizcha)','Ilmiy maqolalar (ixtiyoriy)']},
+  {name:'Seoul National Univ.',code:'KR',flag:'🇰🇷',rank:'QS #31',days:42,tags:['Grant','Top-30'],program:'Tibbiyot, Iqtisodiyot, Fan',portal:'https://en.snu.ac.kr/apply',deadline:'30 Aprel 2026',
+   checklist:['SNU Graduate Admission System','Study Plan (inglizcha)','CV','2 ta tavsiya xati','Diplom va transkript','TOPIK 3+ yoki IELTS 6.5+']},
+  {name:'Bogazici University',code:'TR',flag:'🇹🇷',rank:'QS #446',days:47,tags:['Türkiye Burslari'],program:'Muhandislik, Fizika',portal:'https://adaylar.boun.edu.tr',deadline:'30 Aprel 2026',
+   checklist:['Türkiye Bursları orqali ariza','Motivatsion xat (turk/ingliz)','CV','2 ta tavsiya xati','Diplom va transkript','YÖS yoki SAT natijalari']},
+  {name:'University of Toronto',code:'CA',flag:'🇨🇦',rank:'QS #25',days:222,tags:['Grant','PR imkoni'],program:'IT, Tibbiyot, Muhandislik',portal:'https://apply.utoronto.ca',deadline:'1 Noyabr 2026',
+   checklist:['UofT onlayn ariza','Statement of Interest','CV/Resume','2-3 ta tavsiya xati','Transkript va diplom','IELTS 7.0+ / TOEFL 100+']},
+  {name:'Tokyo University',code:'JP',flag:'🇯🇵',rank:'QS #28',days:68,tags:['MEXT Grant','Top-30'],program:'Muhandislik, Fan, IT',portal:'https://www.u-tokyo.ac.jp/en/admissions/',deadline:'31 May 2026',
+   checklist:['MEXT stipendiyasi ariza (Elchixona orqali)','Research Plan (3-5 sahifa)','CV','Professor aksept xati (supervisor)','IELTS/TOEFL yoki Nihongo N2','Diplom va transkript','3 ta tavsiya xati']},
+  {name:'Sciences Po Paris',code:'FR',flag:'🇫🇷',rank:'QS #260',days:69,tags:['Campus France','Inglizcha'],program:'Siyosatshunoslik, Huquq, Iqtisodiyot',portal:'https://www.sciencespo.fr/admissions/',deadline:'1 Iyun 2026',
+   checklist:['Sciences Po onlayn portal','Motivatsion xat (ingliz yoki fransuz)','CV','2 ta academic tavsiya','Diplom va transkript','IELTS 7.0+ yoki DELF B2+']},
+  {name:'McGill University',code:'CA',flag:'🇨🇦',rank:'QS #32',days:236,tags:['PR imkoni','Inglizcha'],program:'Tibbiyot, Huquq, CS',portal:'https://www.mcgill.ca/applying/',deadline:'15 Noyabr 2026',
+   checklist:['McGill onlayn ariza tizimi','Personal Statement','CV','2-3 tavsiya xati','Transkript','IELTS 6.5+ (har band 6.0+)']},
+];
+
+const TECH_DIRS=['IT','AI','CYB','DATA','ROB'];
+const ENG_DIRS=['ENG','ELEC','MECH','CHEM_ENG','CIVIL','AERO'];
+const MED_DIRS=['MED','PHARM','DENT','BIO','VET'];
+const ECO_DIRS=['ECO','FIN','MBA','MKT','ACC'];
+const LAW_DIRS=['LAW','INTLAW','POL','IR'];
+const SCI_DIRS=['MATH','PHY','CHEM','BIO2','ENV','AGR'];
+const ART_DIRS=['ARCH','DES','JOURN','PHIL','HIST','TUR','MUS','FILM'];
+const SOC_DIRS=['EDU','PSY','SOC'];
+const ALL_DIRS=[...TECH_DIRS,...ENG_DIRS,...MED_DIRS,...ECO_DIRS,...LAW_DIRS,...SCI_DIRS,...ART_DIRS,...SOC_DIRS,'OTHER'];
+
+const GRANTS=[
+  {name:'DAAD Stipendiyasi',org:'Germaniya Akademik Almashinuv Xizmati',flag:'🇩🇪',ct:'DE',amt:'€934/oy',dirs:[...TECH_DIRS,...ENG_DIRS,...MED_DIRS,...SCI_DIRS,...ART_DIRS,'OTHER'],mgpa:3.5,mielts:6.5,match:95,link:'https://www.daad.de/en/'},
+  {name:'Türkiye Burslari',org:'Turkiya Prezidentligi Grant Dasturi',flag:'🇹🇷',ct:'TR',amt:'$800/oy',dirs:ALL_DIRS,mgpa:3.0,mielts:5.5,match:98,link:'https://www.turkiyeburslari.gov.tr'},
+  {name:'Global Korea Scholarship',org:'Koreya Ta\'lim Vazirligi (GKS)',flag:'🇰🇷',ct:'KR',amt:'₩1,000,000/oy',dirs:[...TECH_DIRS,...ENG_DIRS,...MED_DIRS,...SCI_DIRS,'OTHER'],mgpa:3.5,mielts:5.5,match:88,link:'https://www.studyinkorea.go.kr/en/sub/gks/allnew_application.do'},
+  {name:'MEXT Scholarship',org:'Yaponiya Ta\'lim Vazirligi',flag:'🇯🇵',ct:'JP',amt:'¥145,000/oy',dirs:[...TECH_DIRS,...ENG_DIRS,...MED_DIRS,...SCI_DIRS,'OTHER'],mgpa:3.5,mielts:0,match:82,link:'https://www.mext.go.jp/en/policy/education/highered/title02/detail02/sdetail02/1373897.htm'},
+  {name:'Chevening Scholarship',org:'Britaniya Hukumati (FCO)',flag:'🇬🇧',ct:'UK',amt:'To\'liq qoplanadi',dirs:[...LAW_DIRS,...ECO_DIRS,...TECH_DIRS,...SOC_DIRS,'OTHER'],mgpa:4.0,mielts:6.5,match:75,link:'https://www.chevening.org'},
+  {name:'Fulbright Program',org:'AQSh Hukumati',flag:'🇺🇸',ct:'US',amt:'To\'liq qoplanadi',dirs:[...TECH_DIRS,...ECO_DIRS,...LAW_DIRS,...ENG_DIRS,...SCI_DIRS,'OTHER'],mgpa:4.5,mielts:7.0,match:65,link:'https://foreign.fulbrightonline.org'},
+  {name:'Campus France Grant',org:'Fransiya Hukumati',flag:'🇫🇷',ct:'FR',amt:'€700/oy',dirs:[...LAW_DIRS,...ECO_DIRS,...TECH_DIRS,...ART_DIRS,'OTHER'],mgpa:3.0,mielts:6.0,match:80,link:'https://www.campusfrance.org/en'},
+  {name:'Eiffel Excellence',org:'Fransiya Tashqi Ishlar Vazirligi',flag:'🇫🇷',ct:'FR',amt:'€1,181/oy',dirs:[...TECH_DIRS,...ENG_DIRS,...ECO_DIRS,...LAW_DIRS],mgpa:4.0,mielts:6.5,match:72,link:'https://www.campusfrance.org/en/eiffel-scholarship-program'},
+  {name:'Erasmus+ Grant',org:'Yevropa Ittifoqi',flag:'🇪🇺',ct:'any',amt:'€500–900/oy',dirs:ALL_DIRS,mgpa:3.0,mielts:6.0,match:85,link:'https://erasmus-plus.ec.europa.eu'},
+  {name:'Australia Awards',org:'Avstraliya Hukumati',flag:'🇦🇺',ct:'any',amt:'To\'liq qoplanadi',dirs:[...TECH_DIRS,...ENG_DIRS,...MED_DIRS,...ECO_DIRS,...LAW_DIRS],mgpa:3.5,mielts:6.5,match:70,link:'https://www.australiaawards.gov.au'},
+  {name:'Joint Japan World Bank',org:'Jahon Banki / Yaponiya',flag:'🇯🇵',ct:'JP',amt:'To\'liq qoplanadi',dirs:[...ECO_DIRS,...LAW_DIRS,...SOC_DIRS,...ENG_DIRS],mgpa:4.0,mielts:6.5,match:68,link:'https://www.worldbank.org/en/programs/scholarships'},
+  {name:'KAIST International Scholarship',org:'KAIST, Koreya',flag:'🇰🇷',ct:'KR',amt:'To\'liq + $350/oy',dirs:[...TECH_DIRS,...ENG_DIRS,...SCI_DIRS],mgpa:4.0,mielts:6.5,match:86,link:'https://admission.kaist.ac.kr'},
+];
+
+const DLS=[
+  {uni:'TU Berlin',flag:'🇩🇪',prog:'Computer Science MSc',date:'15 Aprel 2026',days:22,type:'u'},
+  {uni:'KAIST',flag:'🇰🇷',prog:'Electrical Engineering',date:'20 Aprel 2026',days:27,type:'u'},
+  {uni:'Istanbul Tech.',flag:'🇹🇷',prog:'Muhandislik Bakalavri',date:'30 Aprel 2026',days:37,type:'s'},
+  {uni:'LMU München',flag:'🇩🇪',prog:'Tibbiyot Fakulteti',date:'1 May 2026',days:38,type:'s'},
+  {uni:'RWTH Aachen',flag:'🇩🇪',prog:'Mechanical Engineering',date:'15 May 2026',days:52,type:'s'},
+  {uni:'Tokyo University',flag:'🇯🇵',prog:'Engineering — MEXT',date:'31 May 2026',days:68,type:'o'},
+  {uni:'Sciences Po',flag:'🇫🇷',prog:'Political Science',date:'1 Iyun 2026',days:69,type:'o'},
+  {uni:'UCL London',flag:'🇬🇧',prog:'Economics MSc',date:'30 Iyun 2026',days:98,type:'o'},
+];
+
+// ══════════════════════════════
+// STATE
+// ══════════════════════════════
+let CU=null; // current user
+let landChip='all', appChip='all', gDir='IT', gCt='any', gDirApp='IT';
+let aiDone=false;
+
+// ══════════════════════════════
+// VIEW / PAGE MANAGER
+// ══════════════════════════════
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('appShell').classList.remove('active');
+  const el=document.getElementById(id);
+  if(el)el.classList.add('active');
+  scrollTo(0,0);
+  if(id==='v-land'){animCounters();renderLandingUnis();calcGrants()}
+}
+
+function goPage(p){
+  document.querySelectorAll('[id^="pg-"]').forEach(e=>e.style.display='none');
+  document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));
+  const pg=document.getElementById('pg-'+p);
+  if(pg)pg.style.display='block';
+  const ni=document.getElementById('ni-'+p);
+  if(ni)ni.classList.add('active');
+  document.getElementById('sb').classList.remove('open');
+  const fns={dash:updDash,profile:loadProfile,unis:renderAppUnis,grants:calcGrantsApp,deadlines:renderDL,myapps:renderMyApps};
+  if(fns[p])fns[p]();
+}
+
+function showApp(){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('appShell').classList.add('active');
+  updSidebar();
+  goPage('dash');
+  scrollTo(0,0);
+}
+
+function toggleSB(){document.getElementById('sb').classList.toggle('open')}
+
+// scroll nav
+addEventListener('scroll',()=>document.getElementById('lnav')?.classList.toggle('sc',scrollY>60));
+
+// ══════════════════════════════
+// AUTH
+// ══════════════════════════════
+function doRegister(){
+  const fn=document.getElementById('rfn').value.trim();
+  const ln=document.getElementById('rln').value.trim();
+  const em=document.getElementById('rem').value.trim();
+  const ps=document.getElementById('rps').value;
+  const age=document.getElementById('rage').value;
+  const dir=document.getElementById('rdir').value;
+  const status=document.getElementById('rstatus').value;
+  const err=document.getElementById('rerr');
+  if(!fn||!ln){err.textContent='Ism va familiya kiritilmadi';err.classList.add('show');return}
+  if(!em||!em.includes('@')){err.textContent='Email to\'g\'ri emas';err.classList.add('show');return}
+  if(ps.length<6){err.textContent='Parol kamida 6 ta belgi bo\'lishi kerak';err.classList.add('show');return}
+  err.classList.remove('show');
+  const users=JSON.parse(localStorage.getItem('ug_users')||'[]');
+  if(users.find(u=>u.em===em)){err.textContent='Bu email ro\'yxatdan o\'tgan';err.classList.add('show');return}
+  const u={id:Date.now(),fn,ln,em,ps,age:age||'',dir,status,phone:'',dob:'',gpa:'',ielts:'',toefl:'',sat:'',uni:'',targets:'',wl:[],files:{cv:[],ml:[],dp:[]}};
+  users.push(u);ls('ug_users',users);ls('ug_cur',u);CU=u;
+  showApp();showToast('Xush kelibsiz, '+fn+'! 🎉');
+}
+
+function doLogin(){
+  const em=document.getElementById('lem').value.trim();
+  const ps=document.getElementById('lps').value;
+  const err=document.getElementById('lerr');
+  const users=JSON.parse(localStorage.getItem('ug_users')||'[]');
+  const u=users.find(u=>u.em===em&&u.ps===ps);
+  if(!u){err.classList.add('show');return}
+  err.classList.remove('show');
+  ls('ug_cur',u);CU=u;
+  showApp();showToast('Xush kelibsiz, '+u.fn+'! 👋');
+}
+
+function demoLogin(){
+  const demo={id:1,fn:'Dilshoda',ln:'Ahatova',em:'demo@uniglobe.uz',ps:'demo123',age:'21',dir:'Kompyuter fanlari',status:'Talaba (1-4 kurs)',phone:'+998 90 123 45 67',dob:'2003-05-15',gpa:'4.2',ielts:'7.5',toefl:'',sat:'',uni:'Toshkent DTU',targets:'Germaniya, Koreya, UK',wl:['TU Berlin','KAIST','UCL London'],files:{cv:[{n:'Dilshoda_CV.pdf',s:'245 KB'}],ml:[{n:'Motivation_Letter.docx',s:'128 KB'}],dp:[{n:'Attestat.pdf',s:'890 KB'}]}};
+  const users=JSON.parse(localStorage.getItem('ug_users')||'[]');
+  if(!users.find(u=>u.id===1))users.push(demo);
+  ls('ug_users',users);ls('ug_cur',demo);CU=demo;
+  showApp();showToast('Demo akkauntga kirildi! 🎓');
+}
+
+function doLogout(){localStorage.removeItem('ug_cur');CU=null;showView('v-land');showToast('Chiqildi 👋')}
+function clearData(){if(confirm('Barcha ma\'lumotlar o\'chirilsinmi?')){localStorage.clear();CU=null;showView('v-land');showToast('O\'chirildi')}}
+
+function ls(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function saveUser(){ls('ug_cur',CU);const us=JSON.parse(localStorage.getItem('ug_users')||'[]');const i=us.findIndex(u=>u.id===CU.id);if(i>=0)us[i]=CU;ls('ug_users',us)}
+
+function updSidebar(){
+  if(!CU)return;
+  document.getElementById('sbName').textContent=CU.fn;
+  document.getElementById('sbAva').textContent=((CU.fn||'?')[0]+(CU.ln||'?')[0]).toUpperCase();
+}
+
+// ══════════════════════════════
+// DASHBOARD
+// ══════════════════════════════
+function updDash(){
+  if(!CU)return;
+  document.getElementById('wname').textContent='Xush kelibsiz, '+CU.fn+'! 👋';
+  const wl=CU.wl||[];
+  const files=CU.files||{};
+  const docCount=(files.cv?.length||0)+(files.ml?.length||0)+(files.dp?.length||0);
+  document.getElementById('dWL').textContent=wl.length;
+  document.getElementById('dDocs').textContent=docCount;
+  document.getElementById('dGrants').textContent=calcMatchGrants(CU.gpa,CU.ielts,CU.dir).length;
+  document.getElementById('dUrgent').textContent=DLS.filter(d=>d.days<30).length;
+  // AI score
+  if(docCount>0&&!aiDone){runAISilent()}
+  // WL
+  const wlEl=document.getElementById('dashWL');
+  if(!wl.length){wlEl.innerHTML='<div style="color:var(--muted);font-size:.84rem;padding:.5rem 0">Hali universitetlar yo\'q. <span class="alink" onclick="goPage(\'unis\')">Tanlash →</span></div>'}
+  else wlEl.innerHTML=wl.map(n=>{const u=UNIS.find(x=>x.name===n)||{flag:'🏛️',days:0};return`<div style="display:flex;align-items:center;gap:.7rem;padding:.6rem 0;border-bottom:1px solid var(--border)"><span>${u.flag}</span><div style="flex:1;font-size:.83rem;font-weight:600">${n}</div><span class="badge ${u.days<30?'br':'bz'}">${u.days} kun</span></div>`}).join('');
+  // AI panel
+  const ai=document.getElementById('dashAI');
+  if(docCount===0)ai.innerHTML='<div style="color:var(--muted);font-size:.84rem;padding:.5rem 0">CV yuklangandan so\'ng AI tahlil boshlanadi. <span class="alink" onclick="goPage(\'profile\')">Yuklash →</span></div>';
+  else if(aiDone)ai.innerHTML=`<div style="font-size:.84rem;color:var(--muted);margin-bottom:.8rem">Tahlil tugadi ✅</div><div class="mrow"><div class="mlbl" style="font-size:.76rem">CV sifati</div><div class="mbar"><div class="mfill ft" style="width:92%"></div></div><div class="mpct">92%</div></div><div class="mrow"><div class="mlbl" style="font-size:.76rem">Letter</div><div class="mbar"><div class="mfill ft" style="width:85%"></div></div><div class="mpct">85%</div></div>`;
+  else ai.innerHTML='<button class="btn btn-teal btn-sm" onclick="goPage(\'profile\')">🤖 AI tahlil boshlash</button>';
+}
+
+// ══════════════════════════════
+// PROFILE
+// ══════════════════════════════
+function loadProfile(){
+  if(!CU)return;
+  document.getElementById('pAva').textContent=((CU.fn||'?')[0]+(CU.ln||'?')[0]).toUpperCase();
+  document.getElementById('pFullName').textContent=CU.fn+' '+CU.ln;
+  document.getElementById('pSubTitle').textContent=(CU.status||'—')+' · '+(CU.dir||'—');
+  document.getElementById('pBadges').innerHTML=`
+    <span class="badge bt">✓ Tasdiqlangan</span>
+    <span class="badge bg2">Bepul tarif</span>
+    ${CU.gpa?`<span class="badge bb2">GPA: ${CU.gpa}/5</span>`:''}
+    ${CU.ielts?`<span class="badge bt">IELTS: ${CU.ielts}</span>`:''}
+  `;
+  ['fn','ln','em','phone','dob','dir','uni','gpa','ielts','toefl','sat','targets'].forEach((f,i)=>{
+    const el=document.getElementById('pf'+(i+1));
+    if(el)el.value=CU[f]||'';
+  });
+  const ys=document.getElementById('pf5');if(ys&&CU.status)ys.value=CU.status;
+  document.getElementById('pg-show').textContent=CU.gpa?CU.gpa+'/5':'—';
+  document.getElementById('pi-show').textContent=CU.ielts?CU.ielts+'/9':'—';
+  renderFiles();
+  if((CU.files?.cv?.length||0)>0&&!aiDone)runAISilent();
+}
+
+function toggleEdit(){
+  document.querySelectorAll('#pg-profile .fi').forEach(i=>{if(i.type!=='file')i.removeAttribute('readonly')});
+  document.getElementById('pf5').disabled=false;
+  document.getElementById('saveBtn').style.display='inline-flex';
+  document.getElementById('editBtn').style.display='none';
+}
+
+function saveProfile(){
+  if(!CU)return;
+  const map=['fn','ln','em','phone','dob','dir','uni','gpa','ielts','toefl','sat','targets'];
+  map.forEach((f,i)=>{const el=document.getElementById('pf'+(i+1));if(el)CU[f]=el.value});
+  CU.status=document.getElementById('pf5').value;
+  saveUser();
+  document.querySelectorAll('#pg-profile .fi').forEach(i=>{if(i.type!=='file')i.setAttribute('readonly','true')});
+  document.getElementById('pf5').disabled=true;
+  document.getElementById('saveBtn').style.display='none';
+  document.getElementById('editBtn').style.display='inline-flex';
+  document.getElementById('pg-show').textContent=CU.gpa?CU.gpa+'/5':'—';
+  document.getElementById('pi-show').textContent=CU.ielts?CU.ielts+'/9':'—';
+  document.getElementById('pFullName').textContent=CU.fn+' '+CU.ln;
+  loadProfile();updSidebar();
+  showToast('Profil saqlandi ✅');
+}
+
+// FILES
+function addFile(inp,type){
+  if(!inp.files[0])return;
+  const f=inp.files[0];
+  const s=f.size>1048576?(f.size/1048576).toFixed(1)+' MB':(f.size/1024).toFixed(0)+' KB';
+  if(!CU.files)CU.files={cv:[],ml:[],dp:[]};
+  CU.files[type].push({n:f.name,s});
+  saveUser();renderFiles();showToast('Yuklandi: '+f.name+' ✅');
+  updDash();
+  // auto run AI
+  setTimeout(()=>runAI(),800);
+}
+
+function renderFiles(){
+  ['cv','ml','dp'].forEach(t=>{
+    const el=document.getElementById(t+'-list');if(!el)return;
+    el.innerHTML=(CU?.files?.[t]||[]).map((f,i)=>`<div class="ufile"><span>${t==='cv'?'📄':t==='ml'?'📝':'🎓'}</span><div style="flex:1"><div style="font-size:.8rem;font-weight:600">${f.n}</div><div style="font-size:.7rem;color:var(--muted)">${f.s}</div></div><button class="ufile-del" onclick="delFile('${t}',${i})">🗑️</button></div>`).join('');
+  });
+}
+
+function delFile(t,i){CU.files[t].splice(i,1);saveUser();renderFiles();aiDone=false;showToast('O\'chirildi')}
+
+// AI ANALYSIS
+function runAI(){
+  const docs=(CU?.files?.cv?.length||0)+(CU?.files?.ml?.length||0);
+  if(docs===0){showToast('Avval CV yoki Letter yuklang 📄');return}
+  const btn=document.querySelector('#pg-profile .ai-analyze button');
+  if(btn){btn.textContent='⏳ Tahlil qilinmoqda...';btn.disabled=true}
+  const gpa=parseFloat(CU?.gpa||3.5);
+  const ielts=parseFloat(CU?.ielts||6.5);
+  const cv_score=Math.min(98,Math.round(60+gpa*8+Math.random()*5));
+  const ml_score=Math.min(95,Math.round(55+gpa*7+Math.random()*5));
+  const lang_score=Math.min(95,Math.round(ielts*10+Math.random()*3));
+  const proj_score=Math.min(90,Math.round(40+gpa*9+Math.random()*8));
+  const total=((cv_score+ml_score+lang_score+proj_score)/4/10).toFixed(1);
+  setTimeout(()=>{
+    animBars(cv_score,ml_score,lang_score,proj_score,total);
+    aiDone=true;
+    if(btn){btn.textContent='✅ Qayta tahlil';btn.disabled=false}
+    // recs
+    const recs=[];
+    if(cv_score<85)recs.push('CV ga loyiha va tajribalarni ko\'proq qo\'shing');
+    if(ml_score<80)recs.push('"Why this university" bo\'limini aniqroq yozing');
+    if(lang_score<80)recs.push('IELTS balini oshirish qabul ehtimolini +20% oshiradi');
+    if(proj_score<70)recs.push('GitHub yoki research tajribangizni qo\'shing');
+    if(!recs.length)recs.push('Hujjatlaringiz a\'lo darajada — top universitetlarga murojaat qilishingiz mumkin!');
+    document.getElementById('aiRecsBox').style.display='block';
+    document.getElementById('aiRecsList').innerHTML=recs.map(r=>`<div class="ai-rec">${r}</div>`).join('');
+    showToast('AI tahlil tugadi! Baling: '+total+'/10 🎉');
+    // update dashboard AI score
+    document.getElementById('aiScore').textContent=total;
+    document.getElementById('aiLvl').textContent=total>=8.5?'A\'lo 🌟':total>=7?'Yaxshi ✓':'Yaxshilash kerak';
+    updDash();
+  },1800);
+}
+
+function runAISilent(){
+  const gpa=parseFloat(CU?.gpa||3.5);
+  const ielts=parseFloat(CU?.ielts||6.5);
+  const t=((Math.min(98,Math.round(60+gpa*8+3))+Math.min(95,Math.round(55+gpa*7+3))+Math.min(95,Math.round(ielts*10+2))+Math.min(90,Math.round(40+gpa*9+4)))/4/10).toFixed(1);
+  document.getElementById('aiScore').textContent=t;
+  document.getElementById('aiLvl').textContent=t>=8.5?'A\'lo 🌟':t>=7?'Yaxshi ✓':'Yaxshilash kerak';
+  aiDone=true;
+}
+
+function animBars(c,m,l,p,tot){
+  const ring=document.getElementById('aiRingBig');
+  if(ring)ring.style.strokeDashoffset=254-(254*(parseFloat(tot)/10));
+  document.getElementById('aiNumBig').textContent=tot;
+  const pairs=[[c,'m1','m1p'],[m,'m2','m2p'],[l,'m3','m3p'],[p,'m4','m4p']];
+  pairs.forEach(([v,bId,pId])=>{
+    setTimeout(()=>{
+      const b=document.getElementById(bId);if(b)b.style.width=v+'%';
+      const p2=document.getElementById(pId);if(p2)p2.textContent=v+'%';
+    },200);
+  });
+}
+
+// ══════════════════════════════
+// UNIVERSITIES
+// ══════════════════════════════
+function uniCardHTML(u,showSave=false){
+  const inWL=CU?.wl?.includes(u.name);
+  const dcls=u.days<30?'br':u.days<60?'bg2':'bt';
+  return`<div class="uni-card">
+    <div class="uc-top"><div class="uc-flag">${u.flag}</div><div class="uc-rank">${u.rank}</div></div>
+    <div class="uc-name">${u.name}</div>
+    <div class="uc-country">${u.code==='DE'?'Germaniya':u.code==='US'?'AQSh':u.code==='UK'?'UK':u.code==='KR'?'Koreya':u.code==='TR'?'Turkiya':u.code==='JP'?'Yaponiya':u.code==='CA'?'Kanada':'Fransiya'}</div>
+    <div class="uc-tags">${u.tags.map(t=>`<span class="uc-tag tg">${t}</span>`).join('')}</div>
+    <div class="uc-deadline"><span class="ddot" style="background:${u.days<30?'var(--red)':u.days<60?'var(--gold)':'var(--teal)'}"></span><span class="${dcls}" style="font-size:.72rem;font-weight:700">${u.days} kun · ${u.deadline}</span></div>
+    <div class="uc-actions">
+      <button class="uc-btn-main" onclick="openModal('${u.name}')">📋 Checklist & Portal</button>
+      ${showSave?`<button class="uc-btn-sec" onclick="toggleWL('${u.name}',this)" style="${inWL?'border-color:var(--teal);color:var(--teal)':''}">${inWL?'✓ Saqlangan':'+ Saqlash'}</button>`:''}
+    </div>
+  </div>`;
+}
+
+let landChipV='all';
+function renderLandingUnis(){
+  const q=(document.getElementById('landSearch')?.value||'').toLowerCase();
+  const f=UNIS.filter(u=>(landChipV==='all'||u.code===landChipV)&&(!q||u.name.toLowerCase().includes(q)||u.program.toLowerCase().includes(q)));
+  const el=document.getElementById('landUniGrid');
+  if(el)el.innerHTML=f.slice(0,6).map(u=>uniCardHTML(u,false)).join('');
+}
+function setLandChip(el,c){landChipV=c;document.querySelectorAll('#landChips .chip').forEach(e=>e.classList.remove('on'));el.classList.add('on');renderLandingUnis()}
+
+let appChipV='all';
+function renderAppUnis(){
+  const q=(document.getElementById('appSearch')?.value||'').toLowerCase();
+  const f=UNIS.filter(u=>(appChipV==='all'||u.code===appChipV)&&(!q||u.name.toLowerCase().includes(q)||u.program.toLowerCase().includes(q)));
+  const el=document.getElementById('appUniGrid');
+  if(el)el.innerHTML=f.map(u=>uniCardHTML(u,true)).join('');
+}
+function setAppChip(el,c){appChipV=c;document.querySelectorAll('#appChips .chip').forEach(e=>e.classList.remove('on'));el.classList.add('on');renderAppUnis()}
+
+function toggleWL(name,btn){
+  if(!CU)return;
+  if(!CU.wl)CU.wl=[];
+  const i=CU.wl.indexOf(name);
+  if(i>=0){CU.wl.splice(i,1);btn.textContent='+ Saqlash';btn.style.borderColor='';btn.style.color='';showToast(name+' ro\'yxatdan olib tashlandi')}
+  else{CU.wl.push(name);btn.textContent='✓ Saqlangan';btn.style.borderColor='var(--teal)';btn.style.color='var(--teal)';showToast(name+' ro\'yxatingizga qo\'shildi ✅')}
+  saveUser();updDash();
+}
+
+// MODAL
+function openModal(uniName){
+  const u=UNIS.find(x=>x.name===uniName);if(!u)return;
+  const inWL=CU?.wl?.includes(u.name);
+  document.getElementById('modalContent').innerHTML=`
+    <div style="display:flex;align-items:flex-start;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap">
+      <div style="font-size:2.5rem">${u.flag}</div>
+      <div style="flex:1">
+        <h2 style="font-family:var(--fd);font-size:1.4rem;font-weight:700;margin-bottom:.2rem">${u.name}</h2>
+        <div style="font-size:.8rem;color:var(--muted);margin-bottom:.5rem">${u.rank} · ${u.program}</div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          ${u.tags.map(t=>`<span class="badge bt">${t}</span>`).join('')}
+          <span class="badge ${u.days<30?'br':u.days<60?'bg2':'bt'}">${u.days} kun · ${u.deadline}</span>
+        </div>
+      </div>
+    </div>
+    <div style="font-family:var(--fd);font-weight:700;font-size:.9rem;margin-bottom:.6rem;color:var(--teal)">📋 Ariza uchun talab qilinuvchi hujjatlar:</div>
+    <div class="checklist">
+      ${u.checklist.map((c,i)=>`<div class="cl-item"><span class="cl-icon">${['📄','📝','🎓','📊','✉️','🔬','💼','🌐'][i%8]}</span><div class="cl-text"><strong>${c}</strong><span>${i===0?'Ingliz yoki nemis tilida bo\'lishi kerak':i===1?'Rasmiy tarjima bilan birga':i===2?'Sertifikat nusxasi (notarius tasdiqli)':i===3?'Oxirgi 2 yil ichidagi natija':'Asl nusxa va tarjimasi'}</span></div></div>`).join('')}
+    </div>
+    <div style="background:var(--teal-dim);border:1px solid rgba(0,217,166,.2);border-radius:12px;padding:1rem;margin:1rem 0;font-size:.84rem">
+      <strong style="color:var(--teal)">💡 Muhim eslatma:</strong> <span style="color:var(--muted)">Har bir universitet o'zining rasmiy ariza tizimiga ega. Quyidagi tugma orqali to'g'ridan-to'g'ri rasmiy portolga o'tasiz.</span>
+    </div>
+    <a class="portal-btn" href="${u.portal}" target="_blank" rel="noopener noreferrer">🌐 Rasmiy ariza portaliga o'tish →</a>
+    ${CU?`<button class="btn btn-full" style="margin-top:.7rem;background:${inWL?'var(--red-dim)':'var(--teal-dim)'};border:1px solid ${inWL?'rgba(255,107,107,.3)':'rgba(0,217,166,.3)'};color:${inWL?'var(--red)':'var(--teal)'}" onclick="toggleWLModal('${u.name}',this)">${inWL?'— Ro\'yxatdan olib tashlash':'+ Ro\'yxatimga qo\'shish'}</button>`:'<button class="btn btn-full btn-ghost" onclick="closeModal();showView(\'v-register\')" style="margin-top:.7rem">Ro\'yxatdan o\'tib saqlash →</button>'}
+  `;
+  document.getElementById('uniModal').classList.add('open');
+}
+
+function toggleWLModal(name,btn){
+  if(!CU)return;
+  if(!CU.wl)CU.wl=[];
+  const i=CU.wl.indexOf(name);
+  if(i>=0){CU.wl.splice(i,1);btn.textContent='+ Ro\'yxatimga qo\'shish';btn.style.background='var(--teal-dim)';btn.style.borderColor='rgba(0,217,166,.3)';btn.style.color='var(--teal)';showToast('Ro\'yxatdan olib tashlandi')}
+  else{CU.wl.push(name);btn.textContent='— Ro\'yxatdan olib tashlash';btn.style.background='var(--red-dim)';btn.style.borderColor='rgba(255,107,107,.3)';btn.style.color='var(--red)';showToast(name+' ro\'yxatingizga qo\'shildi ✅')}
+  saveUser();updDash();
+}
+function closeModal(){document.getElementById('uniModal').classList.remove('open')}
+
+// ══════════════════════════════
+// GRANTS
+// ══════════════════════════════
+function calcMatchGrants(gpa,ielts,dir){
+  const g=parseFloat(gpa||3.5),ie=parseFloat(ielts||6.5);
+  // Map text direction to code
+  const dirMap={
+    'Kompyuter':'IT','Sun\'iy intellekt':'AI','Kiberxavfsizlik':'CYB','Ma\'lumotlar':'DATA',
+    'Dasturiy':'IT','Robototexnika':'ROB','Muhandislik (umumiy)':'ENG','Elektr':'ELEC',
+    'Mexanik':'MECH','Kimyo muhandisligi':'CHEM_ENG','Qurilish':'CIVIL','Aerokosmik':'AERO',
+    'Tibbiyot':'MED','Farmatsevtika':'PHARM','Stomatologiya':'DENT','Biotexnologiya':'BIO',
+    'Veterinariya':'VET','Biologiya':'BIO2','Iqtisodiyot':'ECO','Moliya':'FIN',
+    'Biznes':'MBA','Marketing':'MKT','Buxgalteriya':'ACC','Huquq':'LAW',
+    'Xalqaro huquq':'INTLAW','Siyosatshunoslik':'POL','Xalqaro munosabatlar':'IR',
+    'Sotsiologiya':'SOC','Psixologiya':'PSY','Pedagogika':'EDU','Matematika':'MATH',
+    'Fizika':'PHY','Kimyo':'CHEM','Ekologiya':'ENV','Qishloq':'AGR',
+    'Arxitektura':'ARCH','Dizayn':'DES','Jurnalistika':'JOURN','Filologiya':'PHIL',
+    'Tarix':'HIST','Turizm':'TUR','Musiqa':'MUS','Kino':'FILM',
+  };
+  let dk='OTHER';
+  if(dir){
+    for(const [key,code] of Object.entries(dirMap)){
+      if(dir.includes(key)){dk=code;break}
+    }
+  }
+  return GRANTS.filter(gr=>gr.mgpa<=g&&gr.mielts<=ie&&(gr.dirs.includes(dk)||gr.dirs.includes('OTHER')));
+}
+
+function grantHTML(g){return`<div class="grant-card" onclick="window.open('${g.link}','_blank')">
+  <div class="gc-top"><div class="gc-flag">${g.flag}</div><div class="gc-amt">${g.amt}</div></div>
+  <div class="gc-name">${g.name}</div>
+  <div class="gc-org">${g.org}</div>
+  <div class="gc-match"><div class="gc-mf" style="width:${g.match}%"></div></div>
+  <div class="gc-ml"><span>Mos kelish darajasi</span><span>${g.match}%</span></div>
+</div>`}
+
+function calcGrants(){
+  const g=parseFloat(document.getElementById('gs')?.value||3.8);
+  const ie=parseFloat(document.getElementById('is2')?.value||7.0);
+  const res=GRANTS.filter(gr=>gr.mgpa<=g&&gr.mielts<=ie&&gr.dirs.includes(gDir)&&(gCt==='any'||gr.ct===gCt||gr.ct==='any'));
+  const el=document.getElementById('grantResults');const cn=document.getElementById('gcnt');
+  if(el)el.innerHTML=res.length?res.map(grantHTML).join(''):'<div style="color:var(--muted);font-size:.85rem;padding:1rem">Mos grant topilmadi. GPA yoki IELTS ni o\'zgartiring.</div>';
+  if(cn)cn.textContent=res.length;
+}
+
+function calcGrantsApp(){
+  const g=parseFloat(document.getElementById('gs2')?.value||3.8);
+  const ie=parseFloat(document.getElementById('is3')?.value||7.0);
+  const res=GRANTS.filter(gr=>gr.mgpa<=g&&gr.mielts<=ie&&gr.dirs.includes(gDirApp));
+  const el=document.getElementById('grantResultsApp');const cn=document.getElementById('gcnt2');
+  if(el)el.innerHTML=res.length?res.map(grantHTML).join(''):'<div style="color:var(--muted);font-size:.85rem;padding:1rem">Mos grant topilmadi.</div>';
+  if(cn)cn.textContent=res.length;
+}
+
+function selDir(el,d){gDir=d;document.querySelectorAll('#dirChips .calc-chip').forEach(c=>c.classList.remove('s'));el.classList.add('s');calcGrants()}
+function selCt(el,c){gCt=c;document.querySelectorAll('#ctChips .calc-chip').forEach(e=>e.classList.remove('s'));el.classList.add('s');calcGrants()}
+function selDirApp(el,d){gDirApp=d;document.querySelectorAll('#dc2 .calc-chip').forEach(c=>c.classList.remove('s'));el.classList.add('s');calcGrantsApp()}
+
+// ══════════════════════════════
+// DEADLINES
+// ══════════════════════════════
+function renderDL(){
+  const el=document.getElementById('dlList');
+  if(!el)return;
+  el.innerHTML=DLS.map(d=>{
+    const col=d.type==='u'?'var(--red)':d.type==='s'?'var(--gold)':'var(--teal)';
+    const pct=Math.min(92,100-Math.round(d.days/300*100));
+    return`<div class="dl-item ${d.type}">
+      <div class="dl-flag">${d.flag}</div>
+      <div class="dl-info"><div class="dl-uni">${d.uni}</div><div class="dl-prog">${d.prog}</div></div>
+      <div><div class="dl-days ${d.type==='u'?'du':d.type==='s'?'ds':'do2'}">${d.days} kun qoldi</div><div style="font-size:.7rem;color:var(--muted);margin-top:.2rem">📅 ${d.date}</div></div>
+      <div class="dl-pbar"><div class="dl-pb"><div class="dl-pf" style="width:${pct}%;background:${col}"></div></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════
+// MY APPS
+// ══════════════════════════════
+function renderMyApps(){
+  const wl=CU?.wl||[];
+  document.getElementById('mwl').textContent=wl.length;
+  const docs=(CU?.files?.cv?.length||0)+(CU?.files?.ml?.length||0)+(CU?.files?.dp?.length||0);
+  document.getElementById('mok').textContent=docs>=2?Math.ceil(wl.length*.6):0;
+  document.getElementById('mpg').textContent=docs>=2?Math.floor(wl.length*.4):wl.length;
+  document.getElementById('murg').textContent=DLS.filter(d=>d.days<30&&wl.some(w=>d.uni.includes(w.split(' ')[0]))).length||DLS.filter(d=>d.days<30).length;
+  const tbody=document.getElementById('wlBody');
+  if(!wl.length){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem">Hali universitetlar yo\'q. <span class="alink" onclick="goPage(\'unis\')">Tanlash →</span></td></tr>';return}
+  const docs2=(CU?.files?.cv?.length||0)+(CU?.files?.ml?.length||0);
+  tbody.innerHTML=wl.map((n,i)=>{
+    const u=UNIS.find(x=>x.name===n)||{flag:'🏛️',program:'—',days:90,deadline:'—',portal:'#'};
+    const ready=docs2>=2;
+    return`<tr>
+      <td><span style="margin-right:.5rem">${u.flag}</span><strong>${n}</strong></td>
+      <td style="color:var(--muted);font-size:.8rem">${u.program?.split(',')[0]||'—'}</td>
+      <td><span class="badge ${u.days<30?'br':u.days<60?'bg2':'bt'}">${u.deadline}</span></td>
+      <td><a href="${u.portal||'#'}" target="_blank" class="btn btn-teal btn-sm" style="text-decoration:none;font-size:.72rem">🌐 Portal</a></td>
+      <td><span class="badge ${ready?'bt':'bz'}">${ready?'✓ Tayyor':'⏳ Hujjat kerak'}</span></td>
+      <td><button class="btn btn-sm" style="background:var(--red-dim);border:1px solid rgba(255,107,107,.3);color:var(--red)" onclick="removeWL('${n}')">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function removeWL(name){
+  if(!CU?.wl)return;
+  const i=CU.wl.indexOf(name);
+  if(i>=0){CU.wl.splice(i,1);saveUser();renderMyApps();showToast(name+' olib tashlandi')}
+}
+
+// ══════════════════════════════
+// LANDING COUNTERS
+// ══════════════════════════════
+function animCounters(){
+  [{id:'c1',v:1000,s:'+'},{id:'c2',v:8,s:''},{id:'c3',v:3200,s:'+'}].forEach(({id,v,s})=>{
+    const el=document.getElementById(id);if(!el||el.dataset.done)return;
+    el.dataset.done='1';let cur=0;const step=v/70;
+    const t=setInterval(()=>{cur=Math.min(cur+step,v);el.textContent=Math.floor(cur)+(cur>=v?s:'');if(cur>=v)clearInterval(t)},18);
+  });
+}
+
+// ══════════════════════════════
+// UTILS
+// ══════════════════════════════
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastTxt').textContent=msg;
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+// ══════════════════════════════
+// INIT
+// ══════════════════════════════
+addEventListener('DOMContentLoaded',()=>{
+  const stored=localStorage.getItem('ug_cur');
+  if(stored){CU=JSON.parse(stored);showApp()}
+  else{showView('v-land')}
+  renderLandingUnis();
+  calcGrants();
+  renderDL();
+});
+</script>
+</body>
+</html>
